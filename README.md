@@ -1,23 +1,33 @@
 # Pi Roam plugins
 
-Each directory in `packages/` is an npm workspace and a standalone Pi Roam plugin. Use Node.js 26.15.1 or newer.
+You can install each plugin independently. Select a plugin for setup and usage instructions.
 
-- [BTW](packages/btw/README.md) — ask side questions in a temporary right-hand pane without interrupting the main conversation.
-- [Fonts](packages/fonts/README.md) — search installed fonts or enter names to customize the interface, conversations, code, and terminals.
-- [Share conversation](packages/share/README.md) — preview selected messages and use Pi CLI’s `/share` to publish via Radius or a secret GitHub Gist, with `PI_SHARE_VIEWER_URL` support.
+| Plugin | What it does | Folder |
+| --- | --- | --- |
+| [BTW](packages/btw/README.md) | Ask a side question in a temporary pane on the right without interrupting the main conversation. | `btw` |
+| [Fonts](packages/fonts/README.md) | Search installed fonts or enter font names for the interface, conversations, code, and terminals. | `fonts` |
+| [Share conversation](packages/share/README.md) | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share` |
 
-To use a plugin locally, run these commands from the repository root, replacing `share` with the plugin’s folder name:
+## Install a plugin locally
+
+Use **Node.js 26.15.1 or newer** and run all commands from the repository root.
+
+To install **Share conversation**, run:
 
 ```sh
 npm ci
 pi-roam plugin install ./packages/share
 ```
 
-To work on just that plugin, run `npm test -w packages/share` or `npm run build -w packages/share`.
+For another plugin, replace `share` with its folder name from the table.
 
-## Human workflow
+## Develop plugins
 
-Install [prek](https://prek.j178.dev/installation/), then install dependencies and enable the Git hooks. prek manages the Biome and zizmor hook environments:
+Install [prek](https://prek.j178.dev/installation/) to manage the Git hooks and the environments for Biome and zizmor.
+
+If this checkout previously used Husky, run `git config --local --unset core.hooksPath` before `prek install`.
+
+Install dependencies, enable the hooks, and build all plugins:
 
 ```sh
 npm install
@@ -25,55 +35,49 @@ prek install
 npm run build
 ```
 
-For an existing Husky checkout, run `git config --local --unset core.hooksPath` before `prek install`.
+### Build and test
 
-## Automation
+Each directory under `packages/` is an npm workspace. Use `-w` to target a single plugin, as shown here for `share`.
 
-```sh
-npm run ci
-```
+| Task | Command |
+| --- | --- |
+| Test one plugin | `npm test -w packages/share` |
+| Build one plugin | `npm run build -w packages/share` |
+| Run Biome, Pi Roam plugin checks, tests, and TypeScript checks across all workspaces | `npm run ci` |
+| Run all Git hooks on all files | `prek run --all-files` |
+| Audit GitHub Actions and Dependabot configuration | `prek run zizmor --all-files` |
 
-The CI command runs Biome, Pi Roam plugin checks, tests, and TypeScript across the workspaces.
+### Before you commit
 
-[`prek.toml`](prek.toml) uses the official [Biome hooks](https://github.com/biomejs/pre-commit) to format, organize imports, lint, and apply safe fixes to staged files before each commit. It also uses the official [zizmor hook](https://github.com/zizmorcore/zizmor-pre-commit) with `--pedantic` to audit supported staged YAML files. If a hook changes files, review and stage the changes before retrying the commit.
+The hooks in [`prek.toml`](prek.toml) check staged files:
 
-Run all hooks manually:
+- [Biome](https://github.com/biomejs/pre-commit) formats code, organizes imports, runs lint checks, and applies safe fixes.
+- [zizmor](https://github.com/zizmorcore/zizmor-pre-commit) audits supported YAML files with `--pedantic`.
 
-```sh
-prek run --all-files
-```
+If a hook changes files, review and stage the changes before retrying the commit.
 
-Keep the Biome hook revision aligned with `@biomejs/biome` in `package.json` and the schema version in `biome.json`. When updating Biome, migrate its configuration with `npm exec -- biome migrate --write`.
+For each releasable change, run `npm run changeset` and commit the generated changeset with your code.
 
-GitHub Actions use commit-pinned actions and job-scoped permissions. CI cancels superseded runs. Dependabot waits at least seven days before proposing new dependency versions; security updates are not delayed.
+## Releases
 
-Audit the GitHub Actions and Dependabot configuration:
+The root package is private. Each plugin has its own version.
 
-```sh
-prek run zizmor --all-files
-```
+When changesets reach `main`, the [release workflow](.github/workflows/release.yml) opens or updates a version pull request. Merging it publishes each affected package to npm and creates a Git tag and GitHub release for each one.
 
-## Release workflow
+### Configure publishing
 
-The root is private. Each plugin is versioned independently. `npm run version-packages` applies Changesets and synchronizes `plugin.json` with the npm package version.
+- **npm:** Configure each package’s trusted publisher to use this GitHub repository and the `release.yml` workflow.
+- **GitHub:** To use GitHub’s built-in token, enable **Allow GitHub Actions to create and approve pull requests** in the repository’s Actions settings. Alternatively, set the `PAT_TOKEN` repository secret to a token with write access to repository contents and pull requests.
 
-Create and commit a changeset with each releasable change:
+### Version packages and generate changelogs
 
-```sh
-npm run changeset
-```
+`npm run version-packages` applies changesets and updates each plugin’s `plugin.json` to match its npm package version. [Changesets](https://github.com/changesets/changesets/tree/main/packages/changelog-github) links changelog entries to commits, pull requests, and authors.
 
-When changesets reach `main`, [`.github/workflows/release.yml`](.github/workflows/release.yml) opens or updates a version pull request. Merging that pull request publishes the package, creates its Git tag, and creates a GitHub release.
+- **GitHub Actions** sets `GITHUB_REPOSITORY` automatically. The Changesets action passes the selected token to the version script as `GITHUB_TOKEN`.
+- **For local runs**, set `GITHUB_REPOSITORY` to `owner/repo` and `GITHUB_TOKEN` to a token with access to that repository before running the command.
 
-To let Changesets open version pull requests with GitHub’s built-in token, enable **Allow GitHub Actions to create and approve pull requests** in the repository’s Actions settings. Alternatively, set the `PAT_TOKEN` secret to a token with write access to repository contents and pull requests.
+## Maintain repository automation
 
-Release runs are serialized per branch and do not cancel an active release.
-
-Publishing uses npm trusted publishing. Configure the npm package's trusted publisher with this GitHub repository and the `release.yml` workflow.
-
-### GitHub changelog
-
-[Changesets](https://github.com/changesets/changesets/tree/main/packages/changelog-github) links changelog entries to commits, pull requests, and authors during versioning.
-GitHub Actions supplies `GITHUB_REPOSITORY` automatically. The Changesets action passes the selected token to the version script as `GITHUB_TOKEN`.
-
-To run `npm run version-packages` locally, set `GITHUB_REPOSITORY` to `owner/repo` and provide `GITHUB_TOKEN` with access to that repository.
+- **Biome:** Keep the hook revision in `prek.toml`, the `@biomejs/biome` version in `package.json`, and the schema version in `biome.json` aligned. After upgrading Biome, run `npm exec -- biome migrate --write`.
+- **GitHub Actions:** Workflows pin actions to commits and scope permissions to individual jobs. CI cancels superseded runs. Releases run one at a time per branch without canceling an active release.
+- **Dependabot:** New dependency versions must be at least seven days old before Dependabot proposes them. This delay does not apply to security updates.
