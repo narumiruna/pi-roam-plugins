@@ -2,9 +2,10 @@
 
 Each directory in `packages/` is an npm workspace and a standalone Pi Roam plugin. Use Node.js 26.15.1 or newer.
 
+- [Fonts](packages/fonts/README.md) — search installed fonts or enter names to customize the interface, conversations, code, and terminals.
 - [Share conversation](packages/share/README.md) — preview selected messages and use Pi CLI’s `/share` to publish via Radius or a secret GitHub Gist, with `PI_SHARE_VIEWER_URL` support.
 
-To use the plugin locally, run these commands from the repository root:
+To use a plugin locally, run these commands from the repository root, replacing `share` with the plugin’s folder name:
 
 ```sh
 npm ci

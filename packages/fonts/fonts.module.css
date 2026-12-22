@@ -1,0 +1,75 @@
+/* Chat normally redirects the prose tokens to the UI font. */
+:root.prose [data-transcript-markdown] {
+  --semantic-typography-prose-primary-font-family: var(--semantic-font-family-prose);
+  --semantic-typography-prose-secondary-font-family: var(--semantic-font-family-prose);
+}
+
+:root.prose [data-transcript-user] :is(p, [data-transcript-quoted]) {
+  font-family: var(--semantic-font-family-prose);
+}
+
+/* Change the observed content box for one frame without taking a whole column. */
+.measure[data-terminal-screen] {
+  padding-inline-end: 0.125px;
+}
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--semantic-dimension-space-gap-large);
+  padding: var(--semantic-dimension-space-padding-medium)
+    var(--semantic-dimension-space-padding-small);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--semantic-dimension-space-gap-xx-small);
+}
+
+.controls,
+.load {
+  display: flex;
+  align-items: center;
+  gap: var(--semantic-dimension-space-gap-small);
+}
+
+.load {
+  flex-wrap: wrap;
+}
+
+.controls > button {
+  flex: none;
+  inline-size: auto;
+}
+
+.controls input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.field label {
+  font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.hint,
+.actions [role="status"] {
+  color: var(--semantic-color-text-secondary);
+  font: var(--semantic-typography-ui-secondary);
+}
+
+.sample {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--semantic-dimension-space-gap-small);
+}
+
+.actions [role="status"] {
+  margin-inline-start: auto;
+}
