@@ -10,9 +10,10 @@
   },
   "files": [
     "plugin.json",
+    "tsconfig.json",
     "*.ts",
     "*.tsx",
-    "*.css"
+    "src"
   ],
   "engines": {
     "node": ">=26.15.1"

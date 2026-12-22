@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { INPUT_ENTRY } from "@earendil-works/pi-roam/v1/harness"
-import { selection, snapshot } from "../transcript.ts"
+import { selection, snapshot } from "../src/transcript.ts"
 
 const text = (text: string) => ({ type: "text", text })
 

@@ -5,7 +5,7 @@ import { pageStandIns } from "@earendil-works/pi-roam/v1/testing/page"
 import { useRegistry } from "@earendil-works/pi-roam/v1/web"
 import { PreferenceSections } from "@earendil-works/pi-roam/v1/web/preferences"
 import { waitFor } from "@testing-library/dom"
-import { Fonts } from "../plugin.ts"
+import { Fonts } from "../src/preferences.ts"
 import fontsWeb from "../web.tsx"
 
 function Settings() {

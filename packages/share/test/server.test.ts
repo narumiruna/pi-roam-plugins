@@ -24,7 +24,7 @@ import {
   within,
 } from "@earendil-works/pi-roam/v1/testing"
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web"
-import { Share } from "../own.ts"
+import { Share } from "../src/own.ts"
 
 test("only an owner can share; the server publishes the reviewed conversation with Pi’s viewer URL", {
   timeout: 60000,

@@ -5,7 +5,7 @@ import { ids, ROOT_CONVERSATION } from "@earendil-works/pi-roam/v1/testing"
 import { insertText, pageStandIns } from "@earendil-works/pi-roam/v1/testing/page"
 import { Composer } from "@earendil-works/pi-roam/v1/web/transcript"
 import { waitFor } from "@testing-library/dom"
-import { RATE, Voice } from "../own.ts"
+import { RATE, Voice } from "../src/own.ts"
 import voiceWeb from "../web.tsx"
 
 const session = ids.session("voice")

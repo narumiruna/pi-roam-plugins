@@ -2,13 +2,14 @@
 
 You can install each plugin independently. Select a plugin for setup and usage instructions.
 
-| Plugin                                         | What it does                                                                                                                           | Folder        |
-| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| [Auto Title](packages/auto-title/README.md)    | Update session titles as the topic changes, unless you rename them yourself.                                                           | `auto-title`  |
-| [Side Chat](packages/btw/README.md)            | Ask a side question in a temporary pane on the right without interrupting the main conversation.                                       | `btw`         |
-| [Codex Voice](packages/codex-voice/README.md)  | Press **F8** or click the microphone to dictate into a draft using your OpenAI Codex sign-in.                                          | `codex-voice` |
-| [Fonts](packages/fonts/README.md)              | Search installed fonts or enter font names for the interface, conversations, code, and terminals.                                      | `fonts`       |
-| [Share conversation](packages/share/README.md) | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`       |
+| Plugin                                             | What it does                                                                                                                           | Folder         |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| [3D Model Viewer](packages/model-viewer/README.md) | Rotate, pan, zoom and inspect GLB, glTF, OBJ and STL files beside your conversation.                                                   | `model-viewer` |
+| [Auto Title](packages/auto-title/README.md)        | Update session titles as the topic changes, unless you rename them yourself.                                                           | `auto-title`   |
+| [Codex Voice](packages/codex-voice/README.md)      | Press **F8** or click the microphone to dictate into a draft using your OpenAI Codex sign-in.                                          | `codex-voice`  |
+| [Fonts](packages/fonts/README.md)                  | Search installed fonts or enter font names for the interface, conversations, code, and terminals.                                      | `fonts`        |
+| [Share conversation](packages/share/README.md)     | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`        |
+| [Side Chat](packages/side-chat/README.md)          | Ask a side question in a temporary pane on the right without interrupting the main conversation.                                       | `side-chat`    |
 
 ## Install a plugin locally
 
@@ -24,6 +25,8 @@ pi-roam plugin install ./packages/share
 For another plugin, replace `share` with its folder name from the table.
 
 ## Develop plugins
+
+Keep each plugin’s implementation and styles in `src/` and its tests in `test/`. Chord looks for entry points directly in the folders listed by `chord.plugins` (`packages/*`). Keep `plugin.ts` there and re-export each facet from the package root, as in `packages/share/server.ts`.
 
 Install [prek](https://prek.j178.dev/installation/) to manage the Git hooks and the environments for Biome and zizmor.
 

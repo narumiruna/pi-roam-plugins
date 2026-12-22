@@ -17,7 +17,7 @@ import {
   testServer,
   within,
 } from "@earendil-works/pi-roam/v1/testing"
-import { MAX_BYTES, UPLOAD, Voice } from "../own.ts"
+import { MAX_BYTES, UPLOAD, Voice } from "../src/own.ts"
 
 const Codex = builtInModelProvider("openai-codex")
 

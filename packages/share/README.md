@@ -41,4 +41,4 @@ Choose **Preview** at the top to review every selected row, even those hidden by
 
 ## Maintenance
 
-`native.ts` calls Pi CLI’s `shareSession` in an isolated Node process. Its internal module paths and terminal status format are not public SDK APIs. When updating the pinned dependency, run `npm test -w packages/share` to check both destinations with synthetic data and mocked uploads.
+`src/native.ts` calls Pi CLI’s `shareSession` in an isolated Node process. Its internal module paths and terminal status format are not public SDK APIs. When updating the pinned dependency, run `npm test -w packages/share` to check both destinations with synthetic data and mocked uploads.

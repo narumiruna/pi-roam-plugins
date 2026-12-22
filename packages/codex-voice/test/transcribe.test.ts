@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { MAX_BYTES, RATE } from "../own.ts"
-import { transcribe } from "../transcribe.ts"
+import { MAX_BYTES, RATE } from "../src/own.ts"
+import { transcribe } from "../src/transcribe.ts"
 
 const claim = { "https://api.openai.com/auth": { chatgpt_account_id: "account" } }
 const auth = { apiKey: `test.${Buffer.from(JSON.stringify(claim)).toString("base64url")}.token` }

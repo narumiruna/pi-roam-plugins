@@ -1,8 +1,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { checkValue } from "@earendil-works/pi-roam/v1"
-import { fontStack } from "../families.ts"
-import { Fonts, MAX_LENGTH } from "../plugin.ts"
+import { fontStack } from "../src/families.ts"
+import { Fonts, MAX_LENGTH } from "../src/preferences.ts"
 
 test("empty lists leave Roam's own font tokens alone", () => {
   assert.equal(fontStack("ui", ""), undefined)

@@ -10,7 +10,7 @@ import {
   SessionSideProvider,
 } from "@earendil-works/pi-roam/v1/web/transcript"
 import { useState } from "react"
-import { type Message, Share } from "../own.ts"
+import { type Message, Share } from "../src/own.ts"
 import shareWeb from "../web.tsx"
 
 const target = { session: ids.session("s1"), conversation: ROOT_CONVERSATION }

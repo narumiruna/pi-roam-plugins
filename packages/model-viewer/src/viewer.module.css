@@ -1,0 +1,41 @@
+/* Stretch the file pane's auto-height wrapper only while this viewer is visible. */
+div:has(> div:not([hidden]) > .viewer) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.viewer {
+  block-size: 100%;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.canvas {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+.canvas:active {
+  cursor: grabbing;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--semantic-dimension-space-gap-x-small);
+  padding-block: var(--semantic-dimension-space-padding-small);
+  color: var(--semantic-color-text-secondary);
+  font: var(--semantic-typography-ui-secondary);
+}
+
+.controls > span {
+  margin-inline-end: auto;
+  text-wrap: pretty;
+}

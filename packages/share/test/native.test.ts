@@ -5,9 +5,9 @@ import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { type TestContext, test } from "node:test"
 import { promisify } from "node:util"
-import { selection, snapshot } from "../transcript.ts"
+import { selection, snapshot } from "../src/transcript.ts"
 
-const runner = resolve(import.meta.dirname, "../native.ts")
+const runner = resolve(import.meta.dirname, "../src/native.ts")
 const entry = {
   id: "3",
   parentId: null,

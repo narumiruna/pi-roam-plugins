@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.side-chat",
+  "version": "0.0.0",
+  "title": "Side Chat",
+  "description": "Ask temporary side questions beside a conversation without interrupting it.",
+  "icon": "chat_bubble",
+  "requires": ["pi.harness", "pi.sessions", "pi.providers", "pi.transcript", "pi.commands"]
+}

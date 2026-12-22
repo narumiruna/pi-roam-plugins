@@ -10,7 +10,7 @@ import {
   fauxToolCall,
   ROOT_CONVERSATION_ID,
 } from "@earendil-works/pi-roam/v1/worker"
-import { firstMessageName, personText, readTitle, titlePrompt } from "../title.ts"
+import { firstMessageName, personText, readTitle, titlePrompt } from "../src/title.ts"
 
 function input(text: string, kind = "person"): EntryRecord {
   return {
