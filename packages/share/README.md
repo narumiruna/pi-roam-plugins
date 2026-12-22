@@ -22,11 +22,20 @@ export PI_SHARE_VIEWER_URL="https://viewer.example.com/session/"
 
 Pi CLI appends `#<gist-id>` to that exact HTTP(S) URL. The default is `https://pi.dev/session/`. Use a trusted Pi-compatible viewer: it can read the Gist. This setting does not change where the snapshot is stored. Radius returns its own URL; to always use your viewer, set `"sessionShareDestination": "gist"`.
 
+## Choose what to share
+
+The pane opens in **Selected** view with **User** and **Pi** checked. **Tool call** (name and arguments) and **Output** (text results) start unchecked. Each tag shows its selected count. Clicking a partially selected tag selects the rest of that type; clicking a full tag clears it. Other types stay unchanged. For example, choose **Deselect all** then **Pi** to share only replies.
+
+- **All** and **Selected** change the view, not the selection. Use the turn checkboxes or **Pick turns** to select questions and replies without adding tools. Expand **Tool data** to inspect individual calls and results.
+- Press `/` in the pane to search by text, type, tool name or row number (e.g. `#12`). Multiple terms must all match. Press **Esc** to clear. The three match actions add, remove or keep only matching rows. The type tags, **Select all** and **Deselect all** always apply to the whole conversation.
+- Use **Ctrl/Cmd+Z** to undo a selection change and **Ctrl/Cmd+Shift+Z** to redo it outside the search field. **Reset** restores the default selection. **Refresh preview** loads newer messages and starts over.
+
 ## Review and publish
 
-Review the selected messages, then choose **Share selected** and **Copy link**. Opening the preview never publishes anything. **Refresh preview** includes newer messages and resets your selection.
+Choose **Preview** at the top to review every selected row, even those hidden by a search. Remove any unwanted rows or restore missing questions. Nothing is uploaded until you choose **Share selected**. Then choose **Copy link**.
 
-- The plugin converts selected user text and Pi replies into a single Pi session branch, preserving timestamps, model information and usage. Tool calls, their arguments and text output are grouped and **unchecked by default**. Review them for credentials and private file contents.
+- Check for secrets and private file contents. Local warnings flag some common credential patterns and `.env` paths; they do not redact text or catch every secret.
+- The plugin builds a single Pi session branch, preserving timestamps, model information and usage. Output selected without its call appears as an **Output** message without the call arguments. Check the result itself for any arguments echoed by the tool.
 - Roam system prompts, tool schemas, thinking, attachments, expanded mentions, chat digests and other conversations are omitted. The snapshot is not synced. Selected entry data and Gist HTML are each limited to 2 MiB.
 - Secret Gists are **unlisted, not private**. Anyone with the link can read them and see the GitHub account. Use **View Gist** to delete a Gist on GitHub; this cannot revoke saved copies.
 

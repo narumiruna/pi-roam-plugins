@@ -11,7 +11,7 @@ test("pages backwards, keeping the first page's cutoff and chronological order",
     kind: "pi.user",
     model: [{ role: "user", content: `Message ${i}` }],
   }))
-  const original = log.map(({ id }) => id)
+  const original = log.map(({ id }) => String(id))
   const messages = await snapshot(async ({ limit, order, maxEntry }) => {
     assert.equal(order, "descending")
     assert.equal(limit, 100)
@@ -105,14 +105,16 @@ test("uses the person's original words, not the model context or private steps",
   }))
   const preview = rows.map((row) => row.preview)
   assert.deepEqual(preview, [
-    { id: 1, role: "user", text: "<sender>字 @file" },
-    { id: 2, role: "tools", text: 'working note\n\nread {\n  "path": "a"\n}\n\nread:\noutput' },
-    { id: 6, role: "assistant", text: "Hi\n\nthere" },
+    { id: "1", role: "user", text: "<sender>字 @file" },
+    { id: "2", role: "assistant", text: "working note" },
+    { id: "2.1", role: "toolCall", text: 'read {\n  "path": "a"\n}' },
+    { id: "3", role: "output", text: "read:\noutput" },
+    { id: "6", role: "assistant", text: "Hi\n\nthere" },
   ])
   const all = selection(rows, preview)
   assert.ok(all)
   assert.deepEqual(
-    all.map(({ message, parentId }) => [message.role, parentId]),
+    all.map((entry) => [entry.type === "message" && entry.message.role, entry.parentId]),
     [
       ["user", null],
       ["assistant", "1"],
@@ -124,7 +126,7 @@ test("uses the person's original words, not the model context or private steps",
     JSON.stringify(all),
     /secret|hidden|file contents|chat digest|sender block|image/,
   )
-  const subset = selection(rows, [preview[2], preview[0]])
+  const subset = selection(rows, [preview[4], preview[0]])
   assert.ok(subset)
   assert.deepEqual(
     subset.map(({ id, parentId }) => [id, parentId]),
@@ -134,7 +136,11 @@ test("uses the person's original words, not the model context or private steps",
     ],
   )
   assert.equal(subset[1].timestamp, new Date(6000).toISOString())
-  assert.equal(selection(rows, [{ ...preview[1], text: "before tool returned" }]), undefined)
+  assert.equal(selection(rows, [{ ...preview[3], text: "stale output" }]), undefined)
+  assert.equal(selection(rows, [{ ...preview[2], role: "assistant" }]), undefined)
+  assert.equal(selection(rows, [{ ...preview[1], id: "unknown" }]), undefined)
+  assert.equal(selection(rows, [preview[0], preview[0]]), undefined)
+  assert.equal(selection(rows, []), undefined)
 })
 
 test("fails instead of sharing incomplete history if an earlier page cannot be read", async () => {
@@ -142,4 +148,60 @@ test("fails instead of sharing incomplete history if an earlier page cannot be r
     snapshot(async () => ({ items: [], more: true })),
     /invalid transcript page/,
   )
+})
+
+test("shares prose, individual calls and results independently, even in a single assistant entry", async () => {
+  const calls = ["one", "two"].map((id) => ({
+    type: "toolCall",
+    id,
+    name: "read",
+    arguments: { path: `path-${id}` },
+  }))
+  const items = [
+    {
+      id: 1,
+      kind: "pi.assistant",
+      model: [{ role: "assistant", timestamp: 1000, content: [text("intro"), ...calls] }],
+    },
+    ...calls.map(({ id }, index) => ({
+      id: index + 2,
+      kind: "pi.tool-result",
+      model: [
+        {
+          role: "toolResult",
+          timestamp: 2000,
+          toolName: "read",
+          toolCallId: id,
+          isError: false,
+          content: [text(`result-${id}`)],
+        },
+      ],
+    })),
+  ]
+  const rows = await snapshot(async () => ({ items, more: false }))
+  const [prose, first, second, output1, output2] = rows.map((row) => row.preview)
+  const mixed = selection(rows, [output2, output1, second])
+  assert.ok(mixed)
+  assert.equal(mixed.length, 3)
+  const [call, standalone, paired] = mixed
+  assert.ok(call.type === "message" && call.message.role === "assistant")
+  assert.deepEqual(call.message.content, [{ ...calls[1], id: second.id }])
+  assert.ok(standalone.type === "custom_message" && standalone.display)
+  assert.match(String(standalone.content), /result-one/)
+  assert.ok(paired.type === "message" && paired.message.role === "toolResult")
+  assert.equal(paired.message.toolCallId, second.id)
+  assert.doesNotMatch(JSON.stringify(mixed), /intro|path-one/)
+  const together = selection(rows, [second, first, prose])
+  assert.ok(
+    together?.length === 1 &&
+      together[0].type === "message" &&
+      together[0].message.role === "assistant",
+  )
+  assert.deepEqual(together[0].message.content, [
+    text("intro"),
+    { ...calls[0], id: first.id },
+    { ...calls[1], id: second.id },
+  ])
+  assert.doesNotMatch(JSON.stringify(selection(rows, [prose])), /read|path-|result-/)
+  assert.doesNotMatch(JSON.stringify(selection(rows, [first])), /intro|path-two|result-/)
 })

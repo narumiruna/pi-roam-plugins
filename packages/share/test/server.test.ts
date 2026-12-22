@@ -111,6 +111,8 @@ echo https://gist.github.com/example/123abc
       PI_SHARE_VIEWER_URL: "https://viewer.example/path/?mode=dark",
     }
     await assert.rejects(share.publish([{ ...preview[0], text: "not reviewed" }], ctx))
+    await assert.rejects(share.publish([{ ...preview[1], role: "output" }], ctx))
+    await assert.rejects(share.publish([preview[0], preview[0]], ctx))
     assert.deepEqual(await share.publish([preview[1]], ctx), {
       url: "https://viewer.example/path/?mode=dark#123abc",
       gist: "https://gist.github.com/example/123abc",

@@ -2,13 +2,21 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  block-size: 100%;
   box-sizing: border-box;
+  block-size: 100%;
   min-block-size: 0;
-  gap: var(--semantic-dimension-space-gap-medium);
+  min-inline-size: 0;
   padding: var(--semantic-dimension-space-padding-medium);
+  gap: var(--semantic-dimension-space-gap-small);
   overflow: auto;
   overflow-wrap: anywhere;
+  font: var(--semantic-typography-ui-secondary);
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+
+.pane > :not(.list) {
+  flex-shrink: 0;
 }
 
 .pane a,
@@ -18,41 +26,161 @@
 }
 
 .actions,
+.controls,
+.types,
+.line,
 .label {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--semantic-dimension-space-gap-small);
+  gap: var(--semantic-dimension-space-gap-x-small);
+}
+
+.actions {
+  justify-content: space-between;
+}
+
+.controls button,
+.controls select,
+.types button,
+.clear {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  min-block-size: 1.75rem;
+  border: 1px solid var(--semantic-color-border-secondary);
+  border-radius: var(--semantic-dimension-radius-small);
+  padding-inline: var(--semantic-dimension-space-padding-small);
+}
+
+.clear {
+  border: none;
+}
+
+.types button {
+  flex: 1 0 auto;
+  padding-inline: var(--semantic-dimension-space-padding-xx-small);
+  min-block-size: 1.875rem;
+}
+
+.controls button[aria-expanded],
+.controls select,
+.number {
+  margin-inline-start: auto;
+}
+
+.controls strong,
+.actions > [data-icon-button] {
+  margin-inline-end: auto;
+}
+
+.controls select {
+  max-inline-size: 100%;
+  background-color: var(--semantic-color-background-canvas);
+}
+
+.controls button:disabled,
+.types button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.controls button[aria-pressed],
+.controls button[aria-expanded] {
+  border-color: transparent;
+  color: var(--semantic-color-text-secondary);
+}
+
+.controls button[aria-pressed="true"] {
+  color: var(--semantic-color-text-link);
+  border-block-end-color: currentColor;
+  border-radius: 0;
+}
+
+.types button[aria-pressed="true"],
+.types button[aria-pressed="mixed"] {
+  color: var(--semantic-color-text-on-secondary-fill-information);
+  background: var(--semantic-color-background-fill-secondary-information);
+  border-color: var(--semantic-color-border-information);
+}
+
+.types button[aria-pressed="mixed"] {
+  border-style: dashed;
+}
+
+.controls button:hover:enabled,
+.controls select:hover,
+.types button:hover:enabled,
+.clear:hover {
+  background: var(--semantic-color-background-fill-ghost-hover);
 }
 
 .list {
+  flex: 1;
   overflow: auto;
+  overscroll-behavior: contain;
   min-block-size: 6rem;
-}
-
-.message {
-  padding-block: var(--semantic-dimension-space-padding-small);
   border-block-start: 1px solid var(--semantic-color-border-secondary);
 }
 
-.label {
+.message,
+.tools {
+  padding-block: var(--semantic-dimension-space-padding-small);
+}
+
+.turn,
+.list > .message {
+  padding-block: var(--semantic-dimension-space-padding-medium);
+  border-block-end: 1px solid var(--semantic-color-border-secondary);
+}
+
+.turn > .controls {
+  color: var(--semantic-color-text-link);
+}
+
+.label,
+.tools summary {
   width: fit-content;
-  font: var(--semantic-typography-ui-secondary);
-  color: var(--semantic-color-text-secondary);
   cursor: pointer;
 }
 
+.turn .message,
+.tools summary {
+  margin-inline-start: var(--semantic-dimension-space-gap-medium);
+}
+
 .text {
-  margin-block-start: var(--semantic-dimension-space-gap-small);
+  margin-block-start: var(--semantic-dimension-space-gap-x-small);
   white-space: pre-wrap;
   font: var(--semantic-typography-ui-primary);
 }
 
-.message:has([aria-checked="false"]) .text {
-  color: var(--semantic-color-text-tertiary);
+.turn .text {
+  margin-inline-start: calc(
+    var(--semantic-dimension-size-small) +
+    var(--semantic-dimension-space-gap-x-small)
+  );
 }
 
-.text summary {
+.note,
+.number,
+.tools summary,
+.message:has([aria-checked="false"]) .text {
   color: var(--semantic-color-text-secondary);
-  cursor: pointer;
+}
+
+.warning {
+  color: var(--semantic-color-text-warning);
+}
+
+@container (width < 24rem) {
+  .controls :where(button) {
+    padding-inline: var(--semantic-dimension-space-padding-x-small);
+  }
+
+  .controls,
+  .types {
+    font-size: 0.8125rem;
+  }
 }

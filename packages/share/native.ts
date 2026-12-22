@@ -4,8 +4,8 @@ import { stripVTControlCharacters } from "node:util"
 import {
   initTheme,
   ModelRuntime,
+  type SessionEntry,
   SessionManager,
-  type SessionMessageEntry,
   SettingsManager,
 } from "@earendil-works/pi-coding-agent"
 import type { Publication } from "./own.ts"
@@ -30,7 +30,7 @@ function publication(status: string): Publication {
   return { url: webUrl(match[1]), ...(match[2] && { gist: webUrl(match[2]) }) }
 }
 
-const entries: SessionMessageEntry[] = JSON.parse(readFileSync("entries.json", "utf8"))
+const entries: SessionEntry[] = JSON.parse(readFileSync("entries.json", "utf8"))
 // No server or project path in the header, and no Roam instructions or tool definitions in pi.share.
 const sessionManager = SessionManager.inMemory("/", undefined, entries)
 const state = { systemPrompt: "", tools: [] }
