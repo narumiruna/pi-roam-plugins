@@ -24,7 +24,7 @@ import {
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web"
 import { Btw } from "../own.ts"
 
-test("BTW uses the session model, keeps follow-ups per pane and leaves the transcript untouched", {
+test("Side Chat uses the session model, keeps follow-ups per pane and leaves the transcript untouched", {
   timeout: 60000,
 }, async (t) => {
   const server = await testServer(
@@ -52,7 +52,7 @@ test("BTW uses the session model, keeps follow-ups per pane and leaves the trans
       SessionWorkspace,
       {
         workspace: root,
-        name: "BTW test",
+        name: "Side Chat test",
         input: { model: { provider, model: ids.model("faux-1"), thinking: "off" } },
         by: { kind: "person", person: by.person },
       },

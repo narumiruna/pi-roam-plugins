@@ -56,10 +56,10 @@ export default defineFacet((host, self) => {
         turns: () => object.derive([turns], ([value]) => value),
         current: () => object.derive([current], ([value]) => value),
         ask: async (text, ctx) => {
-          if (ctx.principal?.kind !== "person") throw forbidden("BTW requires a person")
+          if (ctx.principal?.kind !== "person") throw forbidden("Side Chat requires a person")
           const question = text.trim()
           if (!question || current.value)
-            throw invalid("args", "Expected one non-empty BTW question at a time")
+            throw invalid("args", "Expected one non-empty Side Chat question at a time")
           const id = uuidv7()
           current.set({ id, question, answer: "" })
           try {
@@ -98,7 +98,7 @@ export default defineFacet((host, self) => {
             const response =
               result.state.outcome.status === "completed" ? request.result : undefined
             if (!response || typeof response === "string") {
-              throw invalid("args", "BTW request failed", {
+              throw invalid("args", "Side Chat request failed", {
                 message: messages.message(response ?? "failed"),
               })
             }
