@@ -1,4 +1,4 @@
-import { Button, CopyButton, Text } from "@earendil-works/elanor-react"
+import { Button, CopyButton, Link, Text } from "@earendil-works/elanor-react"
 import { defineFacet, Translations } from "@earendil-works/pi-roam/v1"
 import {
   type Command,
@@ -124,15 +124,15 @@ function Preview({
     return (
       <div className={styles.pane}>
         <Text>{t(gist ? "doneGist" : "doneRadius")}</Text>
-        <a href={url} target="_blank" rel="noreferrer">
+        <Link href={url} target="_blank" rel="noreferrer">
           {url}
-        </a>
+        </Link>
         <div className={styles.actions}>
           <CopyButton value={url}>{t("copy")}</CopyButton>
           {gist && (
-            <a href={gist} target="_blank" rel="noreferrer">
+            <Link href={gist} target="_blank" rel="noreferrer">
               {t("gist")}
-            </a>
+            </Link>
           )}
         </div>
         <div className={styles.actions}>{reload}</div>

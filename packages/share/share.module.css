@@ -44,12 +44,13 @@
 .controls select,
 .types button,
 .clear {
-  background: transparent;
-  color: inherit;
+  background: var(--semantic-color-background-fill-ghost-neutral);
+  color: var(--semantic-color-text-secondary);
   font: inherit;
   cursor: pointer;
   min-block-size: 1.75rem;
-  border: 1px solid var(--semantic-color-border-secondary);
+  border: var(--semantic-dimension-border-width-default) solid
+    var(--semantic-color-border-secondary);
   border-radius: var(--semantic-dimension-radius-small);
   padding-inline: var(--semantic-dimension-space-padding-small);
 }
@@ -83,37 +84,40 @@
 .controls button:disabled,
 .types button:disabled {
   cursor: default;
-  opacity: 0.45;
+  opacity: var(--semantic-number-opacity-disabled);
 }
 
 .controls button[aria-pressed],
 .controls button[aria-expanded] {
   border-color: transparent;
-  color: var(--semantic-color-text-secondary);
 }
 
 .controls button[aria-pressed="true"] {
-  color: var(--semantic-color-text-link);
+  color: var(--semantic-color-text-primary);
   border-block-end-color: currentColor;
   border-radius: 0;
 }
 
 .types button[aria-pressed="true"],
 .types button[aria-pressed="mixed"] {
-  color: var(--semantic-color-text-on-secondary-fill-information);
-  background: var(--semantic-color-background-fill-secondary-information);
-  border-color: var(--semantic-color-border-information);
+  color: var(--semantic-color-text-primary);
+  background: var(--semantic-color-background-fill-ghost-neutral-active);
+  border-color: transparent;
 }
 
 .types button[aria-pressed="mixed"] {
   border-style: dashed;
+  border-color: var(--semantic-color-border-primary);
 }
 
-.controls button:hover:enabled,
-.controls select:hover,
-.types button:hover:enabled,
-.clear:hover {
-  background: var(--semantic-color-background-fill-ghost-hover);
+@media (hover: hover) {
+  .controls button:hover:enabled,
+  .controls select:hover:enabled,
+  .types button:hover:enabled,
+  .clear:hover {
+    color: var(--semantic-color-text-primary);
+    background: var(--semantic-color-background-fill-ghost-neutral-hover);
+  }
 }
 
 .list {
@@ -133,10 +137,6 @@
 .list > .message {
   padding-block: var(--semantic-dimension-space-padding-medium);
   border-block-end: 1px solid var(--semantic-color-border-secondary);
-}
-
-.turn > .controls {
-  color: var(--semantic-color-text-link);
 }
 
 .label,
@@ -165,6 +165,7 @@
 
 .note,
 .number,
+.turn > .controls,
 .tools summary,
 .message:has([aria-checked="false"]) .text {
   color: var(--semantic-color-text-secondary);
@@ -172,6 +173,13 @@
 
 .warning {
   color: var(--semantic-color-text-warning);
+}
+
+.controls :is(button, select):focus-visible,
+.types button:focus-visible,
+.clear:focus-visible,
+.tools summary:focus-visible {
+  outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-halo);
 }
 
 @container (width < 24rem) {
