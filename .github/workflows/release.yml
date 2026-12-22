@@ -35,4 +35,5 @@ jobs:
       - uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2
         with:
           github-token: ${{ secrets.PAT_TOKEN }}
+          version-script: npm run version-packages
           publish-script: npm run release

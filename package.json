@@ -1,17 +1,26 @@
 {
-  "name": "typescript-template",
-  "version": "0.0.0",
+  "name": "pi-roam-plugins",
+  "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/narumiruna/typescript-template.git"
+    "url": "git+https://github.com/narumiruna/pi-roam-plugins.git"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "chord": {
+    "plugins": [
+      "packages/*"
+    ]
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run build --workspaces --if-present",
     "start": "node dist/index.js",
-    "check": "biome ci .",
-    "test": "vitest run",
+    "check": "biome ci . && npm run check --workspaces --if-present",
+    "test": "vitest run tests && npm test --workspaces --if-present",
     "ci": "npm run check && npm test && npm run build",
     "changeset": "changeset",
+    "version-packages": "changeset version && node scripts/sync-plugin-versions.mjs && biome format --write packages/*/plugin.json && npm install --package-lock-only --ignore-scripts",
     "release": "npm run build && changeset publish"
   },
   "devDependencies": {

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.share",
+  "version": "0.0.0",
+  "title": "Share conversation",
+  "description": "Preview a conversation and share a read-only snapshot via a secret GitHub Gist.",
+  "icon": "link",
+  "requires": ["pi.transcript", "pi.sessions", "pi.commands"]
+}

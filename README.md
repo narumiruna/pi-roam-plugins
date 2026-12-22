@@ -1,4 +1,17 @@
-# TypeScript Template
+# Pi Roam plugins
+
+Each directory in `packages/` is an npm workspace and a standalone Pi Roam plugin. Use Node.js 26.15.1 or newer.
+
+- [Share conversation](packages/share/README.md) — preview the current conversation from the command menu and share selected messages through a secret GitHub Gist.
+
+To use the plugin locally, run these commands from the repository root:
+
+```sh
+npm ci
+pi-roam plugin install ./packages/share
+```
+
+To work on just that plugin, run `npm test -w packages/share` or `npm run build -w packages/share`.
 
 ## Human workflow
 
@@ -8,7 +21,6 @@ Install [prek](https://prek.j178.dev/installation/), then install dependencies a
 npm install
 prek install
 npm run build
-npm start
 ```
 
 For an existing Husky checkout, run `git config --local --unset core.hooksPath` before `prek install`.
@@ -19,7 +31,7 @@ For an existing Husky checkout, run `git config --local --unset core.hooksPath` 
 npm run ci
 ```
 
-The CI command runs Biome, Vitest, and the TypeScript build.
+The CI command runs Biome, Pi Roam plugin checks, tests, and TypeScript across the workspaces.
 
 [`prek.toml`](prek.toml) uses the official [Biome hooks](https://github.com/biomejs/pre-commit) to format, organize imports, lint, and apply safe fixes to staged files before each commit. It also uses the official [zizmor hook](https://github.com/zizmorcore/zizmor-pre-commit) with `--pedantic` to audit supported staged YAML files. If a hook changes files, review and stage the changes before retrying the commit.
 
@@ -41,7 +53,7 @@ prek run zizmor --all-files
 
 ## Release workflow
 
-In `narumiruna/typescript-template`, the workflow starts, but the release job is skipped. Projects created from this template run the job without changes to the workflow condition. Before publishing, update the package name and repository URL in `package.json`.
+The root is private. Each plugin is versioned independently. `npm run version-packages` applies Changesets and synchronizes `plugin.json` with the npm package version.
 
 Create and commit a changeset with each releasable change:
 
@@ -61,4 +73,4 @@ Publishing uses npm trusted publishing. Configure the npm package's trusted publ
 GitHub Actions supplies `GITHUB_REPOSITORY` automatically.
 Configure the repository's `PAT_TOKEN` secret for the release workflow, which passes it to Changesets as `GITHUB_TOKEN`.
 
-To run `npm run changeset -- version` locally, set `GITHUB_REPOSITORY` to `owner/repo` and provide `GITHUB_TOKEN` with access to that repository.
+To run `npm run version-packages` locally, set `GITHUB_REPOSITORY` to `owner/repo` and provide `GITHUB_TOKEN` with access to that repository.
