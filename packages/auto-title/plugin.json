@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.auto-title",
+  "version": "0.0.0",
+  "title": "Auto Title",
+  "description": "Use the conversation model to keep session titles up to date unless you rename them.",
+  "icon": "auto_awesome",
+  "requires": ["pi.harness", "pi.sessions", "pi.providers"]
+}
