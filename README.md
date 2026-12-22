@@ -2,6 +2,7 @@
 
 Each directory in `packages/` is an npm workspace and a standalone Pi Roam plugin. Use Node.js 26.15.1 or newer.
 
+- [BTW](packages/btw/README.md) — ask side questions in a temporary right-hand pane without interrupting the main conversation.
 - [Fonts](packages/fonts/README.md) — search installed fonts or enter names to customize the interface, conversations, code, and terminals.
 - [Share conversation](packages/share/README.md) — preview selected messages and use Pi CLI’s `/share` to publish via Radius or a secret GitHub Gist, with `PI_SHARE_VIEWER_URL` support.
 

@@ -1,0 +1,61 @@
+.pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding-block-start: var(--semantic-dimension-space-padding-medium);
+  padding-block-end: calc(
+    var(--semantic-dimension-space-padding-x-large) -
+    var(--semantic-dimension-space-padding-small)
+  );
+  gap: var(--semantic-dimension-space-gap-medium);
+}
+
+.thread {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--semantic-dimension-space-gap-medium);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.thread > * {
+  flex-shrink: 0;
+}
+
+.intro {
+  margin: auto;
+  max-inline-size: 36ch;
+  text-align: center;
+  text-wrap: pretty;
+  color: var(--semantic-color-text-secondary);
+  font: var(--semantic-typography-ui-primary);
+}
+
+.controls {
+  justify-content: flex-end;
+}
+
+.footer {
+  min-block-size: var(--semantic-dimension-size-small);
+  padding-inline: var(--semantic-dimension-space-padding-medium);
+  align-items: center;
+  font: var(--semantic-typography-ui-secondary);
+  color: var(--semantic-color-text-secondary);
+}
+
+.answer {
+  --semantic-typography-prose-primary-font-family: var(
+    --semantic-typography-ui-primary-font-family
+  );
+  --semantic-typography-prose-secondary-font-family: var(
+    --semantic-typography-ui-secondary-font-family
+  );
+}
