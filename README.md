@@ -2,11 +2,12 @@
 
 You can install each plugin independently. Select a plugin for setup and usage instructions.
 
-| Plugin | What it does | Folder |
-| --- | --- | --- |
-| [Side Chat](packages/btw/README.md) | Ask a side question in a temporary pane on the right without interrupting the main conversation. | `btw` |
-| [Fonts](packages/fonts/README.md) | Search installed fonts or enter font names for the interface, conversations, code, and terminals. | `fonts` |
-| [Share conversation](packages/share/README.md) | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share` |
+| Plugin                                         | What it does                                                                                                                           | Folder        |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| [Side Chat](packages/btw/README.md)            | Ask a side question in a temporary pane on the right without interrupting the main conversation.                                       | `btw`         |
+| [Codex Voice](packages/codex-voice/README.md)  | Press **F8** or click the microphone to dictate into a draft using your OpenAI Codex sign-in.                                          | `codex-voice` |
+| [Fonts](packages/fonts/README.md)              | Search installed fonts or enter font names for the interface, conversations, code, and terminals.                                      | `fonts`       |
+| [Share conversation](packages/share/README.md) | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`       |
 
 ## Install a plugin locally
 
@@ -39,13 +40,13 @@ npm run build
 
 Each directory under `packages/` is an npm workspace. Use `-w` to target a single plugin, as shown here for `share`.
 
-| Task | Command |
-| --- | --- |
-| Test one plugin | `npm test -w packages/share` |
-| Build one plugin | `npm run build -w packages/share` |
-| Run Biome, Pi Roam plugin checks, tests, and TypeScript checks across all workspaces | `npm run ci` |
-| Run all Git hooks on all files | `prek run --all-files` |
-| Audit GitHub Actions and Dependabot configuration | `prek run zizmor --all-files` |
+| Task                                                                                 | Command                           |
+| ------------------------------------------------------------------------------------ | --------------------------------- |
+| Test one plugin                                                                      | `npm test -w packages/share`      |
+| Build one plugin                                                                     | `npm run build -w packages/share` |
+| Run Biome, Pi Roam plugin checks, tests, and TypeScript checks across all workspaces | `npm run ci`                      |
+| Run all Git hooks on all files                                                       | `prek run --all-files`            |
+| Audit GitHub Actions and Dependabot configuration                                    | `prek run zizmor --all-files`     |
 
 ### Before you commit
 

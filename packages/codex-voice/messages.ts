@@ -1,0 +1,46 @@
+import { voicePlugin } from "./plugin.ts"
+
+export const messages = voicePlugin.messages({
+  en: {
+    command: "Codex Voice: start or stop dictation",
+    start: "Dictate with Codex Voice",
+    preparing: "Preparing microphone…",
+    recording: "Recording",
+    stop: "Stop and transcribe",
+    cancel: "Cancel dictation",
+    processing: "Transcribing…",
+    dismiss: "Dismiss",
+    login:
+      "In Settings, sign in to OpenAI Codex (not OpenAI) with your subscription. Use the default provider settings.",
+    ambiguous:
+      "Multiple OpenAI Codex accounts are available. Keep one enabled in this workspace to dictate.",
+    unsupported: "Microphone unavailable. Use a supported browser over HTTPS or localhost.",
+    microphone: "Could not record. Check microphone access in your browser and system settings.",
+    invalidClip: "Record between 0.5 seconds and 2 minutes. Try again.",
+    noSpeech: "No speech recognized. Check your microphone and try again.",
+    denied: "This Codex account may not have access to ChatGPT transcription.",
+    quota: "ChatGPT rate limit reached. Check your quota or try again later.",
+    timeout: "Transcription timed out. ChatGPT may already have received the clip.",
+    failed: "Could not transcribe the recording. Try again.",
+  },
+  "zh-Hant": {
+    command: "Codex Voice：開始或停止語音輸入",
+    start: "使用 Codex Voice 語音輸入",
+    preparing: "正在準備麥克風…",
+    recording: "錄音中",
+    stop: "停止並轉錄",
+    cancel: "取消語音輸入",
+    processing: "正在轉錄…",
+    dismiss: "關閉",
+    login: "請在「設定」中以訂閱帳號登入 OpenAI Codex（不是 OpenAI），並使用預設連線設定。",
+    ambiguous: "有多個 OpenAI Codex 帳號可用。請在此工作區只啟用一個帳號再錄音。",
+    unsupported: "無法使用麥克風。請使用支援錄音的瀏覽器，並透過 HTTPS 或 localhost 連線。",
+    microphone: "無法錄音。請檢查瀏覽器及系統的麥克風權限。",
+    invalidClip: "錄音長度須介於 0.5 秒到 2 分鐘之間，請重新錄音。",
+    noSpeech: "未辨識到語音。請檢查麥克風後再試一次。",
+    denied: "這個 Codex 帳號可能無法使用 ChatGPT 轉錄。",
+    quota: "已達 ChatGPT 用量限制，請確認額度或稍後再試。",
+    timeout: "轉錄逾時。ChatGPT 可能已收到錄音。",
+    failed: "無法轉錄錄音，請再試一次。",
+  },
+})

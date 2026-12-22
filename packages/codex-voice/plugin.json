@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.codex-voice",
+  "version": "0.0.0",
+  "title": "Codex Voice",
+  "description": "Record from your browser and insert a ChatGPT transcription into the draft without sending it.",
+  "icon": "keyboard",
+  "requires": ["pi.transcript", "pi.commands", "pi.providers", "pi.sign-in"]
+}
