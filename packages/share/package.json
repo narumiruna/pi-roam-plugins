@@ -2,7 +2,7 @@
   "name": "@narumiruna/pi-roam-share",
   "version": "0.0.0",
   "type": "module",
-  "description": "Share a Pi Roam conversation as a standalone snapshot via a secret GitHub Gist.",
+  "description": "Share a Pi Roam conversation using Pi CLI’s native /share for Radius or GitHub Gists.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/narumiruna/pi-roam-plugins.git",
@@ -10,6 +10,7 @@
   },
   "files": [
     "plugin.json",
+    "tsconfig.json",
     "*.ts",
     "*.tsx",
     "*.css"
@@ -32,5 +33,8 @@
     "check": "pi-roam plugin check .",
     "test": "node --import @earendil-works/pi-roam/v1/testing/register --test 'test/*.test.ts' && npm run test:page",
     "test:page": "node --import @earendil-works/pi-roam/v1/testing/page --test --test-force-exit 'test/*.test.tsx'"
+  },
+  "dependencies": {
+    "@earendil-works/pi-coding-agent": "1.11.0"
   }
 }

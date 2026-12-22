@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
-import { resolve } from "node:path"
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
+import { join, resolve } from "node:path"
 import { test } from "node:test"
 import {
   BACKGROUND_CONTEXT as context,
@@ -24,7 +26,7 @@ import {
 import type { ConversationView } from "@earendil-works/pi-roam/v1/web"
 import { Share } from "../own.ts"
 
-test("only an owner can access sharing, and the preview reads the session's actual conversation", {
+test("only an owner can share; the server publishes the reviewed conversation with Pi’s viewer URL", {
   timeout: 60000,
 }, async (t) => {
   const server = await testServer(
@@ -77,12 +79,48 @@ test("only an owner can access sharing, and the preview reads the session's actu
       within("answer", ctx),
     )
     const share = await ctx.get(Share, target)
+    const preview = await share.preview(ctx)
     assert.deepEqual(
-      (await share.preview(ctx)).map(({ role, text }) => [role, text]),
+      preview.map(({ role, text }) => [role, text]),
       [
         ["user", "Hi"],
         ["assistant", "Hello from Pi"],
       ],
     )
+    const dir = await mkdtemp(join(tmpdir(), "roam-share-server-test-"))
+    const before = process.env
+    t.after(async () => {
+      process.env = before
+      await rm(dir, { recursive: true, force: true })
+    })
+    await writeFile(join(dir, "settings.json"), JSON.stringify({ sessionShareDestination: "gist" }))
+    await writeFile(
+      join(dir, "gh"),
+      `#!/bin/sh
+[ "$*" = 'auth status' ] && exit 0
+[ "$1 $2 $3" = 'gist create --public=false' ] || exit 1
+/bin/cp "$4" "$PI_CODING_AGENT_DIR/snapshot.html" || exit 1
+echo https://gist.github.com/example/123abc
+`,
+      { mode: 0o700 },
+    )
+    process.env = {
+      PATH: dir,
+      HOME: dir,
+      PI_CODING_AGENT_DIR: dir,
+      PI_SHARE_VIEWER_URL: "https://viewer.example/path/?mode=dark",
+    }
+    await assert.rejects(share.publish([{ ...preview[0], text: "not reviewed" }], ctx))
+    assert.deepEqual(await share.publish([preview[1]], ctx), {
+      url: "https://viewer.example/path/?mode=dark#123abc",
+      gist: "https://gist.github.com/example/123abc",
+    })
+    const html = await readFile(join(dir, "snapshot.html"), "utf8")
+    const data = /<script id="session-data" type="application\/json">([^<]+)</.exec(html)?.[1]
+    assert.ok(data)
+    const { entries } = JSON.parse(Buffer.from(data, "base64").toString())
+    assert.equal(entries.length, 1)
+    assert.equal(entries[0].parentId, null)
+    assert.deepEqual(entries[0].message.content, [{ type: "text", text: "Hello from Pi" }])
   }, context)
 })

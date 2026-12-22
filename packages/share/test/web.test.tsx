@@ -38,6 +38,7 @@ test("Ctrl+K opens a preview; only the checked messages are published after conf
   const items: Message[] = [
     { id: 1, role: "user", text: "Private text" },
     { id: 2, role: "assistant", text: "Hello there" },
+    { id: 3, role: "tools", text: "Potentially sensitive tool output" },
   ]
   const page = await pageStandIns(
     {
@@ -56,7 +57,12 @@ test("Ctrl+K opens a preview; only the checked messages are published after conf
                 },
                 publish: async (messages) => {
                   sent.push(messages)
-                  return "abc123"
+                  return sent.length === 1
+                    ? {
+                        url: "https://viewer.example/conversation#abc123",
+                        gist: "https://gist.github.com/demo/abc123",
+                      }
+                    : { url: "https://radius.example/preview" }
                 },
               }),
               { admit: () => constant(allow({})) },
@@ -77,15 +83,26 @@ test("Ctrl+K opens a preview; only the checked messages are published after conf
   await user.click(screen.getByRole("checkbox", { name: "User" }))
   const reply = screen.getByRole("checkbox", { name: "Pi" })
   await user.click(reply)
-  const submit = screen.getByRole("button", { name: /Create secret Gist/ })
+  const submit = screen.getByRole("button", { name: /Share selected/ })
   await user.click(submit)
   assert.deepEqual(sent, [])
   await user.click(reply)
   await user.click(submit)
-  await screen.findByText("https://pi.dev/session/#abc123")
+  await screen.findByText("https://viewer.example/conversation#abc123")
   assert.deepEqual(sent, [[items[1]]])
   assert.ok(screen.getByText("Copy link"))
+  assert.equal(
+    screen.getByText("View Gist").getAttribute("href"),
+    "https://gist.github.com/demo/abc123",
+  )
   await user.click(screen.getByText("Refresh preview"))
   await screen.findByText("Private text")
   assert.equal(sent.length, 1)
+  await user.click(screen.getByText("Review tool data"))
+  assert.ok(screen.getByText("Potentially sensitive tool output"))
+  await user.click(screen.getByRole("checkbox", { name: "Tool calls and output" }))
+  await user.click(screen.getByRole("button", { name: /Share selected/ }))
+  await screen.findByText("https://radius.example/preview")
+  assert.deepEqual(sent[1], items)
+  assert.equal(screen.queryByText("View Gist"), null)
 })

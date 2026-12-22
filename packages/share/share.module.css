@@ -51,3 +51,8 @@
 .message:has([aria-checked="false"]) .text {
   color: var(--semantic-color-text-tertiary);
 }
+
+.text summary {
+  color: var(--semantic-color-text-secondary);
+  cursor: pointer;
+}

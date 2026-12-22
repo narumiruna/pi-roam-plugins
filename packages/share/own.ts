@@ -4,6 +4,7 @@ import {
   method,
   obj,
   oneOf,
+  opt,
   Server,
   SessionId,
   type Static,
@@ -12,16 +13,19 @@ import {
 import { ConversationKey } from "@earendil-works/pi-roam/v1/harness"
 import { sharePlugin } from "./plugin.ts"
 
-const Message = obj({ id: int(), role: oneOf("user", "assistant"), text: str({ min: 1 }) })
+const Message = obj({ id: int(), role: oneOf("user", "assistant", "tools"), text: str({ min: 1 }) })
 export type Message = Static<typeof Message>
 
+const Publication = obj({ url: str(), gist: opt(str()) })
+export type Publication = Static<typeof Publication>
+
 export const Share = sharePlugin.remote("snapshot", {
-  version: 1,
+  version: 2,
   params: { session: SessionId, conversation: ConversationKey },
   hostAddress: () => Server(),
   admission: obj({}),
   methods: {
     preview: method(undefined, arr(Message)),
-    publish: method(arr(Message, { min: 1 }), str()),
+    publish: method(arr(Message, { min: 1 }), Publication),
   },
 })

@@ -22,7 +22,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web/transcript"
 import { useEffect, useEffectEvent, useId, useState } from "react"
 import { messages } from "./messages.ts"
-import { type Message, Share } from "./own.ts"
+import { type Message, type Publication, Share } from "./own.ts"
 import { sharePlugin } from "./plugin.ts"
 import styles from "./share.module.css"
 
@@ -94,14 +94,19 @@ function Preview({
   const prefix = useId()
   const [items, setItems] = useState<Message[]>()
   const [excluded, setExcluded] = useState(new Set<number>())
-  const [gist, setGist] = useState<string>()
+  const [publication, setPublication] = useState<Publication>()
   const { preview, publish } = held.plain
   // Changing language replaces the action callbacks, not the snapshot being reviewed.
   const readSnapshot = useEffectEvent(() => overlap((ctx) => preview(ctx)))
   useEffect(() => {
     let active = true
     void readSnapshot().then((result) => {
-      if (active && result.kind === "done") setItems(result.value)
+      if (active && result.kind === "done") {
+        setExcluded(
+          new Set(result.value.filter((item) => item.role === "tools").map((item) => item.id)),
+        )
+        setItems(result.value)
+      }
     })
     return () => {
       active = false
@@ -112,7 +117,7 @@ function Preview({
     if (!items) return
     const selection = items.filter(({ id }) => !excluded.has(id))
     const result = await upload.run((ctx) => publish(selection, ctx))
-    if (result.kind === "done") setGist(result.value)
+    if (result.kind === "done") setPublication(result.value)
   }
 
   const reload = (
@@ -120,19 +125,21 @@ function Preview({
       {t("refresh")}
     </Button>
   )
-  if (gist) {
-    const url = `https://pi.dev/session/#${gist}`
+  if (publication) {
+    const { url, gist } = publication
     return (
       <div className={styles.pane}>
-        <Text>{t("done")}</Text>
+        <Text>{t(gist ? "doneGist" : "doneRadius")}</Text>
         <a href={url} target="_blank" rel="noreferrer">
           {url}
         </a>
         <div className={styles.actions}>
           <CopyButton value={url}>{t("copy")}</CopyButton>
-          <a href={`https://gist.github.com/${gist}`} target="_blank" rel="noreferrer">
-            {t("gist")}
-          </a>
+          {gist && (
+            <a href={gist} target="_blank" rel="noreferrer">
+              {t("gist")}
+            </a>
+          )}
         </div>
         <div className={styles.actions}>{reload}</div>
       </div>
@@ -163,9 +170,16 @@ function Preview({
                 </Checkbox.Root>
                 {t(role)}
               </label>
-              <div className={styles.text} dir="auto">
-                {text}
-              </div>
+              {role === "tools" ? (
+                <details className={styles.text}>
+                  <summary>{t("showTools")}</summary>
+                  <div dir="auto">{text}</div>
+                </details>
+              ) : (
+                <div className={styles.text} dir="auto">
+                  {text}
+                </div>
+              )}
             </article>
           ))}
         </div>
