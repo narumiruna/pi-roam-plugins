@@ -11,6 +11,7 @@ You can install each plugin independently. Select a plugin for setup and usage i
 | [Share conversation](packages/share/README.md)     | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`        |
 | [Side Chat](packages/side-chat/README.md)          | Ask a side question in a temporary pane on the right without interrupting the main conversation.                                       | `side-chat`    |
 | [Slides](packages/slides/README.md)                | Play interactive Slidev exports beside your conversation, search for a slide or present in full screen.                                | `slides`       |
+| [Usage](packages/usage/README.md)                  | Check Codex limits and reset times, and explore seven days of messages beside your conversation.                                       | `usage`        |
 
 ## Install a plugin locally
 
