@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.slides",
+  "version": "0.0.0",
+  "title": "Slides",
+  "description": "Play interactive Slidev presentations beside your conversation or in full screen.",
+  "icon": "layers",
+  "requires": ["pi.files", "pi.sessions", "pi.transcript"]
+}

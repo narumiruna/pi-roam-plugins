@@ -1,0 +1,36 @@
+import { slidesPlugin } from "../plugin.ts"
+
+export const messages = slidesPlugin.messages({
+  en: {
+    title: "Slides",
+    notes: "Speaker notes",
+    pick: "Choose a standalone Slidev HTML export you trust. Its scripts run in a sandbox.",
+    another: "Choose another presentation",
+    loading: "Loading slides…",
+    previous: "Previous step (←)",
+    next: "Next step (→)",
+    overview: "Slide overview (O)",
+    search: "Go to slide (G)",
+    full: "Full screen (F)",
+    unavailable: "Couldn’t read this presentation. Reopen it to try again.",
+    invalid: "Choose a standalone presentation exported with slidev export --format html.",
+    large: "This presentation exceeds the 64 MiB preview limit.",
+    failed: "Slidev didn’t start. Check that the export works offline, then reopen it.",
+  },
+  "zh-Hant": {
+    title: "投影片",
+    notes: "講者備註",
+    pick: "請選擇可信任的 Slidev 單檔 HTML。簡報的程式碼會在沙箱中執行。",
+    another: "選擇其他簡報",
+    loading: "正在載入投影片…",
+    previous: "上一步（←）",
+    next: "下一步（→）",
+    overview: "投影片總覽（O）",
+    search: "跳至投影片（G）",
+    full: "全螢幕（F）",
+    unavailable: "無法讀取簡報，請重新開啟。",
+    invalid: "請選擇用 slidev export --format html 匯出的單檔簡報。",
+    large: "簡報超過預覽上限 64 MiB。",
+    failed: "Slidev 未能啟動，請確認匯出的簡報可離線播放，再重新開啟。",
+  },
+})

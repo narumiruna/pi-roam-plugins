@@ -1,0 +1,91 @@
+/* In Files, only the active viewer should stretch its auto-height wrapper. */
+[data-files-shown]:has(> div:not([hidden]) > .viewer) {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.pane,
+.viewer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+.viewer {
+  container-type: size;
+}
+
+.pane {
+  overflow: auto;
+  gap: var(--semantic-dimension-space-gap-small);
+  padding-block: var(--semantic-dimension-space-padding-small);
+  box-sizing: border-box;
+}
+
+.pane > button {
+  align-self: flex-start;
+}
+
+.frame {
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+  border: 0;
+}
+
+/* Keep the deck near the notes in a tall pane. Leave room for Slidev’s search dialog. */
+.viewer:has(.notes[open]) .frame:not(:fullscreen) {
+  max-block-size: max(56.25cqi, min(18rem, 90cqi));
+}
+
+.hint,
+.controls {
+  color: var(--semantic-color-text-secondary);
+  font: var(--semantic-typography-ui-secondary);
+}
+
+.hint {
+  text-wrap: pretty;
+  user-select: text;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--semantic-dimension-space-gap-x-small);
+  padding-block: var(--semantic-dimension-space-padding-small);
+}
+
+.controls > span {
+  margin-inline-end: auto;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.notes {
+  border-block-start: var(--semantic-dimension-border-width-default) solid
+    var(--semantic-color-border-secondary);
+  color: var(--semantic-color-text-primary);
+  font: var(--semantic-typography-ui-primary);
+}
+
+.notes > summary {
+  padding-block: var(--semantic-dimension-space-padding-small);
+  font: var(--semantic-typography-ui-secondary);
+  color: var(--semantic-color-text-secondary);
+  cursor: pointer;
+}
+
+.notes > div {
+  max-block-size: 38cqh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.65;
+  user-select: text;
+}

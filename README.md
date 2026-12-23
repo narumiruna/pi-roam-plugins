@@ -10,6 +10,7 @@ You can install each plugin independently. Select a plugin for setup and usage i
 | [Fonts](packages/fonts/README.md)                  | Search installed fonts or enter font names for the interface, conversations, code, and terminals.                                      | `fonts`        |
 | [Share conversation](packages/share/README.md)     | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`        |
 | [Side Chat](packages/side-chat/README.md)          | Ask a side question in a temporary pane on the right without interrupting the main conversation.                                       | `side-chat`    |
+| [Slides](packages/slides/README.md)                | Play interactive Slidev exports beside your conversation, search for a slide or present in full screen.                                | `slides`       |
 
 ## Install a plugin locally
 
