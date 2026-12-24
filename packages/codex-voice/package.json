@@ -1,5 +1,5 @@
 {
-  "name": "@narumiruna/pi-roam-codex-voice",
+  "name": "@narumitw/pi-roam-codex-voice",
   "version": "0.0.0",
   "type": "module",
   "description": "Dictate into the Pi Roam composer with your OpenAI Codex sign-in.",

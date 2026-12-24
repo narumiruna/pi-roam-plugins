@@ -1,5 +1,5 @@
 {
-  "name": "@narumiruna/pi-roam-share",
+  "name": "@narumitw/pi-roam-share",
   "version": "0.0.0",
   "type": "module",
   "description": "Share a Pi Roam conversation using Pi CLI’s native /share for Radius or GitHub Gists.",

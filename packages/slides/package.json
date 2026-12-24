@@ -1,5 +1,5 @@
 {
-  "name": "@narumiruna/pi-roam-slides",
+  "name": "@narumitw/pi-roam-slides",
   "version": "0.0.0",
   "type": "module",
   "description": "Play standalone Slidev presentations beside a Pi Roam conversation.",

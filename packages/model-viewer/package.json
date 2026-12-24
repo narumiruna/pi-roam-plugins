@@ -1,5 +1,5 @@
 {
-  "name": "@narumiruna/pi-roam-model-viewer",
+  "name": "@narumitw/pi-roam-model-viewer",
   "version": "0.0.0",
   "type": "module",
   "description": "Preview 3D models in the Pi Roam file pane beside the conversation.",
