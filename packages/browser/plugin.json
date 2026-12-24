@@ -1,0 +1,16 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.browser",
+  "version": "0.0.0",
+  "title": "Browser",
+  "description": "Browse with Pi in a temporary Chromium session, test layouts and send visual feedback.",
+  "icon": "public",
+  "requires": [
+    "pi.harness",
+    "pi.sessions",
+    "pi.transcript",
+    "pi.files",
+    "pi.environments",
+    "pi.commands"
+  ]
+}

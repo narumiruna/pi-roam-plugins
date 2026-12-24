@@ -6,6 +6,7 @@ You can install each plugin independently. Select a plugin for setup and usage i
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
 | [3D Model Viewer](packages/model-viewer/README.md) | Rotate, pan, zoom and inspect GLB, glTF, OBJ and STL files beside your conversation.                                                   | `model-viewer` |
 | [Auto Title](packages/auto-title/README.md)        | Update session titles as the topic changes, unless you rename them yourself.                                                           | `auto-title`   |
+| [Browser](packages/browser/README.md)              | Browse with Pi in temporary Chromium tabs, test responsive layouts and send comments with cropped screenshots.                         | `browser`      |
 | [Codex Voice](packages/codex-voice/README.md)      | Press **F8** or click the microphone to dictate into a draft using your OpenAI Codex sign-in.                                          | `codex-voice`  |
 | [Fonts](packages/fonts/README.md)                  | Search installed fonts or enter font names for the interface, conversations, code, and terminals.                                      | `fonts`        |
 | [Share conversation](packages/share/README.md)     | Preview selected messages, then publish them to Radius or a secret GitHub Gist with Pi CLI’s `/share`. Supports `PI_SHARE_VIEWER_URL`. | `share`        |
