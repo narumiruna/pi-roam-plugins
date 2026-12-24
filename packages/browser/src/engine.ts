@@ -103,7 +103,7 @@ export class BrowserEngine {
     const room = this.conversations.get(key) ?? new Conversation()
     if (
       agent &&
-      ["state", "install", "pause", "resume", "fit", "annotate"].includes(command.action)
+      ["state", "install", "pause", "resume", "fit", "preview", "annotate"].includes(command.action)
     ) {
       throw new Error("This action is reserved for people.")
     }

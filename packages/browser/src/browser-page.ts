@@ -56,9 +56,18 @@ function capture(page: Page, signal?: AbortSignal, clip?: Region) {
 }
 
 // Runs in the page. Return selected metadata rather than copying inputs or an entire DOM subtree.
-function describeElement({ x, y }: Point) {
+function describeElement({ x, y, preview }: Point & { preview: boolean }) {
   const element = document.elementFromPoint(x, y)
   if (!element) return
+  const { x: left, y: top, width, height } = element.getBoundingClientRect()
+  const region = { x: left, y: top, width, height }
+  const id = element.id ? `#${element.id.slice(0, 40)}` : ""
+  const classes = Array.from(element.classList)
+    .slice(0, 2)
+    .map((name) => `.${name.slice(0, 30)}`)
+  const target = { region, label: element.localName.slice(0, 64) + id + classes.join("") }
+  if (preview) return { target }
+
   const path: string[] = []
   let node: Element | null = element
   while (node) {
@@ -91,8 +100,6 @@ function describeElement({ x, y }: Point) {
       "height",
     ].map((key) => [key, style.getPropertyValue(key)]),
   )
-  const { x: left, y: top, width, height } = element.getBoundingClientRect()
-  const region = { x: left, y: top, width, height }
   const details = {
     selector: path.join(" > "),
     tag: element.localName,
@@ -101,18 +108,17 @@ function describeElement({ x, y }: Point) {
     label: element.getAttribute("aria-label"),
   }
   return {
-    element: JSON.stringify(details),
-    region,
-    styles,
-    scroll: { x: window.scrollX, y: window.scrollY },
+    target,
+    details: {
+      element: JSON.stringify(details),
+      styles,
+      scroll: { x: window.scrollX, y: window.scrollY },
+    },
   }
 }
 
-function selectedRegion(point: Point & Partial<Region>, element?: Region): Region {
-  if (point.width && point.height)
-    return { x: point.x, y: point.y, width: point.width, height: point.height }
-  if (!element) throw new Error("No element at this point")
-  return element
+function draggedRegion({ x, y, width, height }: Point & Partial<Region>) {
+  return width && height ? { x, y, width, height } : undefined
 }
 
 export async function pageAction(
@@ -171,27 +177,32 @@ export async function pageAction(
       return { screenshot: await capture(page, signal) }
     case "read":
       return { result: (await page.ariaSnapshot({ signal })).slice(0, 65536) }
+    case "preview":
     case "inspect":
     case "annotate": {
-      const { x, y } = command
-      const info = await page.evaluate(
-        describeElement,
-        command.action === "annotate"
-          ? { x: x + (command.width ?? 0) / 2, y: y + (command.height ?? 0) / 2 }
-          : { x, y },
-      )
+      const area = command.action === "annotate" ? draggedRegion(command) : undefined
+      const { target, details } =
+        (await page.evaluate(describeElement, {
+          x: command.x + (area?.width ?? 0) / 2,
+          y: command.y + (area?.height ?? 0) / 2,
+          preview: command.action === "preview",
+        })) ?? {}
+      if (command.action === "preview") return { target }
       if (command.action === "inspect")
         return {
-          result: info
-            ? `${info.element}\n${JSON.stringify({ region: info.region, styles: info.styles }, null, 2)}`
-            : "No element at this point",
+          result:
+            target && details
+              ? `${details.element}\n${JSON.stringify({ region: target.region, styles: details.styles }, null, 2)}`
+              : "No element at this point",
         }
-      const region = selectedRegion(command, info?.region)
+      const region = area ?? target?.region
+      if (!region) throw new Error("No element at this point")
       const viewport = page.viewportSize()
       if (!viewport) throw new Error("The tab has no viewport.")
       return {
+        target: area ? undefined : target,
         annotation: {
-          ...info,
+          ...details,
           region,
           viewport,
           url: summaryUrl(page.url()),

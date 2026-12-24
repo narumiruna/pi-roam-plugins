@@ -14,7 +14,7 @@ Use a real Chromium page beside your Pi Roam conversation. You and Pi can click,
 - **Resize:** Drag the pane divider to change the page's viewport. Select the dimensions for desktop, tablet, mobile, rotation or a custom size. **Fit pane** resumes automatic sizing.
 - **Interact:** Tap to click, swipe to scroll, hold to drag and pinch to magnify the stream. For a phone keyboard or an input method such as Chinese, focus a field on the page, choose **Insert text** (keyboard icon), type locally and select **Insert**.
 - **Inspect:** Open **Developer tools** for recent console messages, network summaries and errors. Choose **Elements** and click to inspect a selector, bounds and computed styles without activating the element.
-- **Annotate:** Click an element or drag a rectangle, review the crop, then save a comment. **Send to Pi** sends the saved comments with their images, page paths, coordinates and available element details. A large element can cover the entire viewport. Unsent comments are local to the pane; send them before switching conversations or closing it.
+- **Annotate:** Hover to see an element’s outline, name and dimensions. Click or tap to select it without activating it, or drag to select a rectangle. You can change the selection without losing your new comment. Review the crop and save the comment. **Send to Pi** sends the saved comments with their images, page paths, coordinates and available element details. A large element can cover the entire viewport. Unsent comments are local to the pane; send them before switching conversations or closing it.
 
 ## Access and privacy
 

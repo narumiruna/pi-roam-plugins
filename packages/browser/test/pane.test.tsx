@@ -25,7 +25,7 @@ const initial: BrowserState = {
   revision: 7,
 }
 
-async function render() {
+async function render(preview?: () => Promise<Reply>) {
   page = await pageStandIns({}, context)
   const commands: Command[] = []
   const batches: { notes: Annotation[]; message: string }[] = []
@@ -51,6 +51,8 @@ async function render() {
         return { result: [`entry: ${command.panel}`] }
       case "inspect":
         return { result: "<h1>Title</h1>" }
+      case "preview":
+        return preview?.() ?? {}
       case "annotate": {
         const { x, y, width = 10, height = 10 } = command
         return {
@@ -235,6 +237,41 @@ it("two fingers zoom the pane alone, also while annotating", async () => {
     commands.some((c) => c.action === "annotate"),
     false,
   )
+})
+
+it("previews scaled targets without clicking the page and drops late highlights after leaving", async () => {
+  const late = Promise.withResolvers<Reply>()
+  const region = { x: 20, y: 40, width: 120, height: 56 }
+  let lookups = 0
+  const { commands, surface, state } = await render(async () => {
+    lookups++
+    return lookups === 1 ? { target: { label: "button#save", region } } : late.promise
+  })
+  await click("Annotate")
+  fireEvent.pointerMove(surface, { clientX: 30, clientY: 50 })
+  await page.screen.findByText("button#save")
+  assert.deepEqual(commands, [{ action: "preview", x: 40, y: 60 }])
+  state.revision++
+  state.frame = new Uint8Array([0xff, 0xd8])
+  await waitFor(() => assert.equal(lookups, 2))
+  fireEvent.pointerOut(surface)
+  await waitFor(() => assert.ok(!page.screen.queryByText("button#save")))
+  late.resolve({ target: { label: "p.late", region } })
+  await click("Annotate")
+  assert.equal(page.screen.queryByText("p.late"), null)
+  assert.equal(page.screen.queryByLabelText("Comment"), null)
+  assert.ok(commands.every((c) => c.action === "preview"))
+})
+
+it("treats a tap with slight movement on a scaled page as a single element pick", async () => {
+  const { surface, commands } = await render()
+  const { down, move, up } = await fingers(surface)
+  await click("Annotate")
+  down(1, 30, 40)
+  move(1, 32, 42)
+  up(1, 32, 42)
+  await page.screen.findByLabelText("Comment")
+  assert.deepEqual(commands, [{ action: "annotate", x: 44, y: 44 }])
 })
 
 it("stages, edits and removes notes, then sends one batch with the selected region and screenshot", async () => {

@@ -158,20 +158,49 @@
 .input[data-mode] {
   cursor: crosshair;
 }
+.input[data-mode="locked"] {
+  cursor: default;
+}
 .input img {
   width: 100%;
   height: 100%;
   display: block;
 }
 .region,
-.anchor {
+.anchor,
+.highlight,
+.elementLabel {
   position: absolute;
   pointer-events: none;
 }
 .region,
+.highlight,
 .anchor[data-selected="true"] {
   outline: 2px solid var(--accent);
+  outline-offset: -2px;
   background: color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.highlight {
+  box-shadow: 0 0 0 1px #fffc;
+}
+.elementLabel {
+  box-sizing: border-box;
+  display: flex;
+  gap: 8px;
+  padding: 4px 7px;
+  border-radius: 4px;
+  color: white;
+  background: #20212a;
+  font:
+    12px / 16px ui-monospace,
+    monospace;
+  white-space: nowrap;
+}
+.elementLabel bdi,
+.preview code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .pane .anchor button {
   pointer-events: auto;
@@ -235,8 +264,15 @@
   line-height: 1.45;
 }
 .preview {
-  display: block;
   width: 96px;
+}
+.preview code {
+  display: block;
+  text-align: center;
+}
+.preview img {
+  display: block;
+  width: 100%;
   height: 64px;
   object-fit: contain;
   border-radius: 5px;

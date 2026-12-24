@@ -3,20 +3,23 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
 } from "react"
 import { messages } from "./messages.ts"
 import styles from "./pane.module.css"
-import type { Command, Point, Region, Viewport } from "./protocol.ts"
+import type { Command, ElementTarget, Point, Region, Viewport } from "./protocol.ts"
 import { pagePoint, useTouch } from "./touch.ts"
 
 type ScreenProps = {
   frame: Uint8Array<ArrayBuffer>
   viewport: Viewport
   pendingSize?: React.RefObject<Viewport | undefined>
-  mode: "annotate" | "inspect" | undefined
+  mode: "annotate" | "inspect" | "locked" | undefined
+  preview: (point: Point) => Promise<ElementTarget | undefined>
   /** Whether the mouse hovers on the page: not while Pi acts there, whose own hovering it would undo. */
   hover: boolean
   action: (command: Command) => void
@@ -41,6 +44,55 @@ export function bounds(region: Region, viewport: Viewport) {
   }
 }
 
+function ElementPreview({
+  point,
+  frame,
+  preview,
+  viewport,
+}: Pick<ScreenProps, "frame" | "preview" | "viewport"> & { point: Point }) {
+  const [target, setTarget] = useState<ElementTarget>()
+  const latest = useEffectEvent(() => ({ point, frame, preview }))
+  // Only one lookup in flight. A new picture can move the target under a stationary pointer.
+  useEffect(() => {
+    let closed = false
+    let last: ReturnType<typeof latest> | undefined
+    async function tick() {
+      const next = latest()
+      if (next.point !== last?.point || next.frame !== last.frame) {
+        last = next
+        const result = await next.preview(next.point).catch(() => undefined)
+        if (closed) return
+        setTarget(result)
+      }
+      timer = setTimeout(tick, 1000 / 30)
+    }
+    let timer = setTimeout(tick, 0)
+    return () => {
+      closed = true
+      clearTimeout(timer)
+    }
+  }, [])
+  if (!target) return null
+  const { region, label } = target
+  const box = bounds(region, viewport)
+  const left = `clamp(4px, ${box.left}, 100% - 160px)`
+  return (
+    <>
+      <div className={styles.highlight} style={box} />
+      <div
+        className={styles.elementLabel}
+        style={{
+          left,
+          maxWidth: `min(360px, 100% - ${left} - 4px)`,
+          bottom: `clamp(4px, 100% - ${box.top} + 4px, 100% - 28px)`,
+        }}
+      >
+        <bdi>{label}</bdi> {Math.round(region.width)} × {Math.round(region.height)}
+      </div>
+    </>
+  )
+}
+
 function keyCommand(event: KeyboardEvent): Command | undefined {
   const { key, metaKey, ctrlKey, altKey, shiftKey } = event
   if (
@@ -59,6 +111,7 @@ export function Screen({
   viewport,
   pendingSize,
   mode,
+  preview,
   hover,
   action,
   children,
@@ -94,17 +147,28 @@ export function Screen({
   }, [pendingSize])
   const start = useRef<Point | null>(null)
   const [selection, setSelection] = useState<Region>()
+  const [point, setPoint] = useState<Point>()
+  useLayoutEffect(() => {
+    start.current = null
+    setPoint(undefined)
+    setSelection(undefined)
+  }, [mode])
   function press(
     phase: "down" | "move" | "up" | "cancel",
     client: Point,
     button: "left" | "middle" | "right" = "left",
   ) {
-    if (phase !== "down" && !start.current && !(hover && !mode && phase === "move")) return
-    if (!surface.current) return
+    if (!surface.current || mode === "locked") return
     const at = pagePoint(client, surface.current, viewport)
+    if (phase !== "down" && !start.current) {
+      if (phase !== "move") return
+      if (mode === "annotate") setPoint(at)
+      if (mode || !hover) return
+    }
     if (phase === "down") {
+      setPoint(undefined)
       surface.current.focus({ preventScroll: true })
-      start.current = at
+      start.current = client
     }
     if (!mode) {
       action({ action: "mouse", event: phase === "cancel" ? "up" : phase, ...at, button })
@@ -113,9 +177,14 @@ export function Screen({
     } else if (mode === "inspect") {
       if (phase === "up") action({ action: "inspect", ...at })
     } else if (start.current) {
-      const region = rectangle(start.current, at)
+      // Judge unintentional movement in the pane, not in a possibly much larger viewport.
+      const delta = rectangle(start.current, client)
+      const region =
+        delta.width > 3 && delta.height > 3
+          ? rectangle(pagePoint(start.current, surface.current, viewport), at)
+          : undefined
       if (phase === "up") {
-        action({ action: "annotate", ...(region.width > 3 && region.height > 3 ? region : at) })
+        action({ action: "annotate", ...(region ?? at) })
         setSelection(undefined)
       } else setSelection(region)
     }
@@ -131,7 +200,10 @@ export function Screen({
   })
   function pointer(event: PointerEvent<HTMLDivElement>, phase: "down" | "move" | "up" | "cancel") {
     if (event.pointerType === "touch") return // the stage's handlers take fingers
-    if (phase === "down") event.currentTarget.setPointerCapture?.(event.pointerId)
+    if (phase === "down") {
+      if (mode && event.button !== 0) return
+      event.currentTarget.setPointerCapture?.(event.pointerId)
+    }
     const button = event.button === 2 ? "right" : event.button === 1 ? "middle" : "left"
     press(phase, { x: event.clientX, y: event.clientY }, button)
   }
@@ -159,6 +231,7 @@ export function Screen({
           onPointerMove={(e) => pointer(e, "move")}
           onPointerUp={(e) => pointer(e, "up")}
           onPointerCancel={(e) => pointer(e, "cancel")}
+          onPointerLeave={() => setPoint(undefined)}
           onContextMenu={(e) => e.preventDefault()}
           onWheel={(e) => {
             const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? viewport.height : 1
@@ -186,6 +259,9 @@ export function Screen({
         </div>
         {selection && <div className={styles.region} style={bounds(selection, viewport)} />}
         {children}
+        {point && mode === "annotate" && (
+          <ElementPreview point={point} frame={frame} viewport={viewport} preview={preview} />
+        )}
       </div>
     </div>
   )

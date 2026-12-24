@@ -5,6 +5,7 @@ export type Access = Scope & { install: boolean }
 export type Point = { x: number; y: number }
 export type Viewport = { width: number; height: number }
 export type Region = Point & Viewport
+export type ElementTarget = { region: Region; label: string }
 
 /** A captured selection. Screenshots use JPEG base64 without a data URL prefix. */
 export type Annotation = {
@@ -59,6 +60,7 @@ export const Command = union([
     pane: opt(obj(parameters.resize)),
   }),
   obj({ action: oneOf("install", "pause", "resume", "fit") }),
+  obj({ action: lit("preview"), ...position }),
   obj({ action: lit("annotate"), ...position, width: opt(num()), height: opt(num()) }),
   obj({ action: oneOf("back", "forward", "reload", "tabs", "screenshot", "read") }),
   obj({ action: lit("new"), ...parameters.new }),
@@ -91,6 +93,7 @@ export type BrowserState = {
 export type Reply = {
   state?: BrowserState
   result?: unknown
+  target?: ElementTarget
   annotation?: Annotation
   screenshot?: string
   installation?: string

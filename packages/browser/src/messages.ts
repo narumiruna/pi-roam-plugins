@@ -60,7 +60,7 @@ export const messages = browserPlugin.messages({
     cancel: "Cancel",
     save: "Save comment",
     annotateHint:
-      "Click an element or drag a region. Each comment sends a cropped image, URL and element details.",
+      "Hover to preview an element. Click to select it, drag to select an area, or press Esc to exit. Each comment sends a cropped image, URL and element details.",
     message: "Message to Pi",
     messageHint: "Optional message…",
     send: "Send to Pi",
@@ -132,7 +132,8 @@ export const messages = browserPlugin.messages({
     commentHint: "描述希望調整的地方…",
     cancel: "取消",
     save: "儲存註解",
-    annotateHint: "點選元素或拖曳框選範圍。每則註解會附上裁切後的截圖、網址和元素資訊。",
+    annotateHint:
+      "移動游標預覽元素，單擊選取或拖曳框選範圍，按 Esc 離開。每則註解會附上裁切後的截圖、網址和元素資訊。",
     message: "給 Pi 的訊息",
     messageHint: "補充訊息（選填）…",
     send: "傳送給 Pi",

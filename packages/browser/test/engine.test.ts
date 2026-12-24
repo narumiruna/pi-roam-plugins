@@ -31,6 +31,7 @@ test("opening a pane, denying a command and pausing never require a running brow
   assert.equal((await state())?.control, "paused")
   await assert.rejects(engine.run(main, { action: "resume" }), /reserved/)
   await assert.rejects(engine.run(main, { action: "state" }), /reserved/)
+  await assert.rejects(engine.run(main, { action: "preview", x: 20, y: 20 }), /reserved/)
   await assert.rejects(engine.run(main, { action: "new" }), /paused/)
   assert.deepEqual((await engine.run(other, { action: "tabs" })).result, {
     ...(await state()),
@@ -123,8 +124,11 @@ test(
     await run({ action: "fill", selector: "input", text: "Pi" })
     await run({ action: "type", text: "，你好" }, person)
     assert.match(String((await run({ action: "read" })).result), /Pi，你好/)
-    const { annotation } = await run({ action: "annotate", x: 20, y: 20 }, person)
+    const preview = await run({ action: "preview", x: 20, y: 20 }, person)
+    const { annotation, target } = await run({ action: "annotate", x: 20, y: 20 }, person)
     assert.ok(annotation)
+    assert.deepEqual(preview, { target: { label: "button#set", region: annotation.region } })
+    assert.deepEqual(target, preview.target)
     assert.equal(annotation.url, url)
     assert.equal(annotation.region.width, 120)
     assert.match(annotation.element ?? "", /#set/)

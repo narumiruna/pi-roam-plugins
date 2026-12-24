@@ -20,7 +20,7 @@ type BrowserProps = {
   run: Run
   send: (annotations: Annotation[], message: string) => Promise<void>
 }
-type Note = { id: number; tab: string; annotation: Annotation }
+type Note = { id: number; tab: string; annotation: Annotation; label?: string }
 type Tool = "annotate" | "keyboard" | "elements" | Panel
 
 function Pin({
@@ -85,9 +85,12 @@ export function BrowserPane({ run, send }: BrowserProps) {
   const serial = useRef(0)
   const dev = tool === "console" || tool === "errors" || tool === "network" || tool === "elements"
   const showNotes = tool === "annotate"
+  const editing = draft && notes.some((note) => note.id === draft.id)
+  const annotationMode = sending || editing ? "locked" : "annotate"
   const paused = state?.control === "paused"
   const size = state && `${state.viewport.width} × ${state.viewport.height}`
   function open(next?: Tool) {
+    serial.current++
     setTool(next)
     setOutput(undefined)
     if (next === "console" || next === "errors" || next === "network") {
@@ -101,12 +104,20 @@ export function BrowserPane({ run, send }: BrowserProps) {
     }
   }
   function interact(command: Command) {
-    if (command.action === "annotate" && (draft || sending)) return
+    const request = command.action === "annotate" ? ++serial.current : undefined
     act(command, (reply) => {
       if (command.action === "inspect")
         setOutput({ tab: active, tool: "elements", text: String(reply.result) })
-      if (reply.annotation && state)
-        setDraft({ id: ++serial.current, tab: state.active, annotation: reply.annotation })
+      if (reply.annotation && request === serial.current) {
+        // Keep the form mounted when the user picks a different target for a new comment.
+        const note = {
+          id: draft?.id ?? request,
+          tab: active,
+          annotation: reply.annotation,
+          label: reply.target?.label,
+        }
+        setDraft((current) => (current === draft ? note : current))
+      }
     })
   }
   async function submit() {
@@ -125,9 +136,18 @@ export function BrowserPane({ run, send }: BrowserProps) {
       setSending(false)
     }
   }
-  const pins = draft && !notes.some((n) => n.id === draft.id) ? [...notes, draft] : notes
+  const pins = draft && !editing ? [...notes, draft] : notes
   return (
-    <div className={styles.pane} ref={pane}>
+    <div
+      className={styles.pane}
+      ref={pane}
+      onKeyDownCapture={(event) => {
+        if (event.key !== "Escape" || !showNotes || draft || sending) return
+        event.preventDefault()
+        event.stopPropagation()
+        open()
+      }}
+    >
       {error && (
         <div className={styles.error} role="alert">
           {error}
@@ -208,7 +228,8 @@ export function BrowserPane({ run, send }: BrowserProps) {
               frame={state.frame}
               viewport={state.viewport}
               pendingSize={state.fitPane && !showNotes ? pendingSize : undefined}
-              mode={showNotes ? "annotate" : tool === "elements" ? "inspect" : undefined}
+              mode={showNotes ? annotationMode : tool === "elements" ? "inspect" : undefined}
+              preview={async (point) => (await run({ action: "preview", ...point }, active)).target}
               action={interact}
             >
               {showNotes &&
@@ -278,11 +299,13 @@ export function BrowserPane({ run, send }: BrowserProps) {
                     setDraft(undefined)
                   }}
                 >
-                  <img
-                    alt={t("selected")}
-                    className={styles.preview}
-                    src={`data:image/jpeg;base64,${draft.annotation.screenshot}`}
-                  />
+                  <div className={styles.preview}>
+                    <img
+                      alt={t("selected")}
+                      src={`data:image/jpeg;base64,${draft.annotation.screenshot}`}
+                    />
+                    {draft.label && <code title={draft.label}>{draft.label}</code>}
+                  </div>
                   <textarea
                     name="comment"
                     required

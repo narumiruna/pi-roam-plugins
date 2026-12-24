@@ -120,7 +120,8 @@ it("opens an agent-controlled browser beside chat, shares it, pauses Pi and stag
     }
     response.setHeader("Content-Type", "text/html")
     response.end(
-      `<!doctype html><title>Fixture</title><a id="hero" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:56px;background:#0ae" ${request.url === "/review" ? `onclick="fetch('/probe')"` : `href="/review"`}>Review this</a>`,
+      `<!doctype html><title>Fixture</title><a id="hero" style="position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:160px;height:56px;background:#0ae" ${request.url === "/review" ? `onclick="fetch('/probe')"` : `href="/review"`}>Review this</a>
+      <p class="intro" style="position:fixed;top:20%;left:10%;width:80%;height:76.78125px;margin:0">Example paragraph</p>`,
     )
   })
   site.listen(0, "127.0.0.1")
@@ -184,14 +185,34 @@ it("opens an agent-controlled browser beside chat, shares it, pauses Pi and stag
       () =>
         document.querySelector<HTMLImageElement>('img[alt="Browser page"]')?.naturalWidth === 390,
     )
-    await page.getByRole("button", { name: "Annotate" }).click()
+    const annotate = page.getByRole("button", { name: "Annotate" })
+    await annotate.click()
+    await screen.hover()
+    const hover = page.getByText("a#hero 160 × 56", { exact: true })
+    await hover.waitFor()
+    await page.keyboard.press("Escape")
+    await hover.waitFor({ state: "hidden" })
+    assert.equal(await annotate.getAttribute("aria-pressed"), "false")
+    await annotate.click()
+    const box = await screen.boundingBox()
+    assert.ok(box)
+    const paragraph = { position: { x: box.width / 2, y: box.height / 4 } }
+    await screen.hover(paragraph)
+    await page.getByText("p.intro 312 × 77", { exact: true }).waitFor()
+    await screen.click(paragraph)
+    await page.locator("code", { hasText: "p.intro" }).waitFor()
+    const comment = "Improve the hero contrast"
+    const field = page.getByRole("textbox", { name: "Comment", exact: true })
+    await field.fill(comment)
+    await screen.hover()
+    await hover.waitFor()
     await screen.click()
     await page.waitForFunction(
       () =>
         document.querySelector<HTMLImageElement>('img[alt="Selected area"]')?.naturalWidth === 160,
     )
-    const comment = "Improve the hero contrast"
-    await page.getByRole("textbox", { name: "Comment", exact: true }).fill(comment)
+    assert.equal(await field.inputValue(), comment)
+    assert.equal(probes, 1)
     await page.getByRole("button", { name: "Save comment" }).click()
     const transcript = page.getByRole("region", { name: "Conversation" })
     assert.equal(await transcript.getByText(comment).count(), 0)
