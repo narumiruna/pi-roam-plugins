@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-side-chat",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Ask temporary side questions in a right-hand pane without interrupting the Pi Roam conversation.",
   "repository": {

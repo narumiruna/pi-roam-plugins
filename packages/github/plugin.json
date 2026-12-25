@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "narumiruna.github",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "title": "GitHub",
   "description": "Browse GitHub issues, pull requests and Actions beside your conversation.",
   "icon": "code",

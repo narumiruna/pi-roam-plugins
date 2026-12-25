@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-auto-title",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Automatically update Pi Roam session titles with the conversation model as the topic changes.",
   "repository": {

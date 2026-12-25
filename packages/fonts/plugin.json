@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "narumiruna.fonts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "title": "Fonts",
   "description": "Choose personal fonts for the interface, chat and prose, and code and terminals.",
   "icon": "title",

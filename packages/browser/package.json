@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-browser",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Share a temporary Chromium browser with Pi beside your conversation.",
   "repository": {

@@ -1,7 +1,7 @@
 {
   "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
   "name": "narumiruna.usage",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "title": "Usage",
   "description": "Check Codex limits, reset times and seven days of messages beside the conversation.",
   "icon": "monitoring",

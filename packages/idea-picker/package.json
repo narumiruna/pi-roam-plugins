@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-idea-picker",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Compare ranked ideas beside chat and send your choices back to Pi for discussion.",
   "repository": {
