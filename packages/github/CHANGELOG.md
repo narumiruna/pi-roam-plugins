@@ -1,5 +1,11 @@
 # @narumitw/pi-roam-github
 
+## 0.1.1
+
+### Patch Changes
+
+- [`37effdb`](https://github.com/narumiruna/pi-roam-plugins/commit/37effdbb16450e20ff4db4ad1f376d423635d33d) Thanks [@narumiruna](https://github.com/narumiruna)! - Render Markdown in GitHub comments, reviews and descriptions, including expandable sections and read-only task lists. Hide bot metadata and show remote images as links.
+
 ## 0.1.0
 
 ### Minor Changes
