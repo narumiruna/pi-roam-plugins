@@ -127,8 +127,10 @@ test("Issue: renders Markdown without loading images or executing HTML, and keep
     "https://images.invalid/chart",
   )
   const article = screen.getByRole("article")
-  assert.equal(article.querySelector("img,script,[onclick],[onerror]"), null)
-  assert.ok(!screen.queryByRole("link", { name: /^(unsafe|invalid)$/ }))
+  // Compare counts so a failed assertion doesn't make Node inspect a DOM node's React tree.
+  assert.equal(article.querySelectorAll("img,script,[onclick],[onerror]").length, 0)
+  assert.equal(screen.queryAllByRole("link", { name: "unsafe" }).length, 0)
+  assert.equal(screen.queryAllByRole("link", { name: "invalid" }).length, 0)
   const source = screen.getByRole("link", { name: "Issue #128" })
   assert.equal(source.getAttribute("href"), "https://github.com/studio/atlas/issues/128")
   assert.equal(source.getAttribute("rel"), "noopener noreferrer")
@@ -169,7 +171,7 @@ state -->`
     article.textContent,
     /generated:v1|checkboxId|private|images.invalid|\[!IMPORTANT\]/,
   )
-  assert.equal(article.querySelector("img,picture,source"), null)
+  assert.equal(article.querySelectorAll("img,picture,source").length, 0)
   assert.ok(screen.getByText("Important"))
   const task = screen.getByRole("checkbox", { name: "Trigger review", checked: false })
   assert.ok(task.matches(":disabled"))
@@ -332,7 +334,7 @@ test("Run: keeps failure metadata visible on unavailable or empty logs and retri
   await user.click(await retry())
   await retry()
   assert.ok(screen.getByText("Run Playwright tests"))
-  assert.equal(screen.queryByText(/raw CLI error/), null)
+  assert.equal(screen.queryAllByText(/raw CLI error/).length, 0)
   await user.click(await retry())
   await screen.findByText("No log output available.")
   assert.equal(calls.length, 3)
@@ -368,7 +370,7 @@ test("Run: pending and completed jobs stay collapsed without inferring a failed 
   assert.ok(screen.getByText("In progress"))
   assert.ok(screen.getByText("Queued"))
   assert.ok(screen.getByText("Cancelled"))
-  assert.equal(screen.queryByText("Failed job log"), null)
+  assert.equal(screen.queryAllByText("Failed job log").length, 0)
   const build = screen.getByText("Build", { selector: "summary" })
   assert.equal(build.closest("details")?.open, false)
   assert.deepEqual(calls, [])
@@ -395,5 +397,5 @@ test("Run: unmount cancels the active log and ignores its late excerpt", async (
   pending.resolve({ text: "Old log", truncated: false })
   await new Promise((resolve) => setImmediate(resolve))
   assert.deepEqual(excerpts, [])
-  assert.equal(screen.queryByText("Old log"), null)
+  assert.equal(screen.queryAllByText("Old log").length, 0)
 })
