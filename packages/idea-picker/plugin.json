@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.idea-picker",
+  "version": "0.0.0",
+  "title": "Idea Picker",
+  "description": "Compare ranked ideas beside chat and send your choices back to Pi for discussion.",
+  "icon": "how_to_vote",
+  "requires": ["pi.harness", "pi.sessions", "pi.transcript"]
+}
