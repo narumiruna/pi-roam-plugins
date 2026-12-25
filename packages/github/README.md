@@ -14,6 +14,7 @@ With one recognized GitHub.com remote, the pane opens its issues. If there are s
 
 - **Issues**, **Pull requests** and **Actions** remember separate searches and status filters while the pane stays on the same repository. Search matches only loaded rows. Choose **Load more** to include older results. GitHub returns pull requests in issue batches too; a batch can contain no issues even when more pages exist.
 - Follow explicit links from an issue to a PR and its workflow runs. The path above the details takes you back to any earlier item or the original list. In the pane, press **/** to search a list, **Enter** in search to open the first match and **Esc** in details to go back. Use the link on the item number for the full GitHub page, including discussions or changes omitted here.
+- Descriptions, comments and reviews render Markdown, including tables, alerts and expandable sections. Task lists are read-only. Remote images appear as links instead of loading automatically.
 - For a failed run the pane requests a limited excerpt from the first failed job. Expand **All jobs** and a job to inspect its steps and request its log. Log output can be incomplete or unavailable. Check the run on GitHub if logs expired, the output is too large or a step can't be identified.
 - **Preview reference** lets you edit the text before **Insert into draft** adds it to this conversation. Review private details and logs before inserting or sending. If the pane can't identify one matching composer, copy the text manually. The plugin doesn't send messages automatically.
 

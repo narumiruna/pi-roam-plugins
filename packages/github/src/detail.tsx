@@ -9,6 +9,7 @@ import {
 } from "@earendil-works/pi-roam/v1/web"
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react"
 import styles from "./detail.module.css"
+import { GitHubMarkdown } from "./markdown.tsx"
 import { messages } from "./messages.ts"
 import type { Detail, Job, Link, Log, LogQuery, Result } from "./own.ts"
 
@@ -95,7 +96,7 @@ export function DetailView({ detail, repo, onOpen, loadLog, onExcerpt }: Props) 
       ) : null}
       {detail.truncated && <p className={styles.warning}>{t("detailTruncated")}</p>}
       {detail.body ? (
-        <p className={styles.plain}>{detail.body}</p>
+        <GitHubMarkdown text={detail.body} />
       ) : (
         kind !== "run" && <p className={styles.muted}>{t("detailNoBody")}</p>
       )}
@@ -151,7 +152,7 @@ function Comments({ comments }: Pick<Detail, "comments">) {
         {comment.author}
         {comment.state && ` · ${t("statusLabel", comment.state)}`}
       </strong>
-      <div className={styles.plain}>{comment.body}</div>
+      {comment.body && <GitHubMarkdown text={comment.body} />}
     </div>
   ))
 }

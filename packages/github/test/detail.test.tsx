@@ -77,10 +77,15 @@ async function show(
   return { page, screen: page.screen, user: page.user, calls, excerpts, opened }
 }
 
-test("Issue: renders content as text, localized assignment and discussion, and a focusable relation", async (t) => {
+test("Issue: renders Markdown without loading images or executing HTML, and keeps linked navigation", async (t) => {
   const pr: Link = { kind: "pr", title: "恢復草稿", id: 142, number: 142 }
-  const body = '<img src="https://images.invalid/photo"> [remote](https://example.invalid)'
-  const comment = "<script>ignored()</script>"
+  const body = `## 重現方式
+
+<img src="https://images.invalid/photo" alt="截圖" onerror="ignored()"> [remote](https://example.invalid)`
+  const comment = `<script>ignored()</script>
+
+[unsafe](javascript:ignored) ![chart](https://images.invalid/chart)
+<a href="javascript:ignored" onclick="ignored()">invalid</a>`
   const { screen, user, opened, calls } = await show(
     t,
     {
@@ -91,7 +96,10 @@ test("Issue: renders content as text, localized assignment and discussion, and a
       links: [pr],
       comments: [
         { author: "Mina", body: comment },
-        { author: "Mina", body: "可重現。" },
+        {
+          author: "Mina",
+          body: "> [!TIP]\n> [![](https://images.invalid/status)](https://example.invalid/status)",
+        },
       ],
     },
     { language: "zh-Hant" },
@@ -100,9 +108,27 @@ test("Issue: renders content as text, localized assignment and discussion, and a
   assert.ok(screen.getByText("bug"))
   assert.ok(screen.getByText("指派給 Kai"))
   assert.ok(screen.getByText("討論 · 2"))
-  assert.ok(screen.getByText(body))
-  assert.ok(screen.getByText(comment))
-  assert.equal(screen.getByRole("article").querySelector("img,script"), null)
+  assert.ok(screen.getByRole("heading", { name: "重現方式" }))
+  assert.ok(screen.getByText("提示"))
+  assert.equal(
+    screen.getByRole("link", { name: "https://images.invalid/status" }).getAttribute("href"),
+    "https://example.invalid/status",
+  )
+  const remote = screen.getByRole("link", { name: "remote" })
+  assert.equal(remote.getAttribute("href"), "https://example.invalid")
+  assert.equal(remote.getAttribute("target"), "_blank")
+  assert.deepEqual(remote.getAttribute("rel")?.split(" ").sort(), ["noopener", "noreferrer"])
+  assert.equal(
+    screen.getByRole("link", { name: "截圖" }).getAttribute("href"),
+    "https://images.invalid/photo",
+  )
+  assert.equal(
+    screen.getByRole("link", { name: "chart" }).getAttribute("href"),
+    "https://images.invalid/chart",
+  )
+  const article = screen.getByRole("article")
+  assert.equal(article.querySelector("img,script,[onclick],[onerror]"), null)
+  assert.ok(!screen.queryByRole("link", { name: /^(unsafe|invalid)$/ }))
   const source = screen.getByRole("link", { name: "Issue #128" })
   assert.equal(source.getAttribute("href"), "https://github.com/studio/atlas/issues/128")
   assert.equal(source.getAttribute("rel"), "noopener noreferrer")
@@ -111,6 +137,92 @@ test("Issue: renders content as text, localized assignment and discussion, and a
   await user.click(linked)
   assert.deepEqual(opened, [pr])
   assert.deepEqual(calls, [])
+})
+
+test("Discussion: renders a bot alert with read-only tasks and expandable configuration, not its metadata", async (t) => {
+  const body = `<!-- generated:v1 -->
+> [!IMPORTANT]
+> - [ ] <!-- {"checkboxId":"internal"} --> Trigger review
+>
+> Reviews are manual.
+>
+> <details>
+> <summary><strong><picture><source srcset="https://images.invalid/dark.svg"><img src="https://images.invalid/icon.svg" alt=""></picture> Run configuration</strong></summary>
+> <dl><dd>
+>
+> - **Source mode**: Auto
+> - Run ID: \`1234\`
+>
+> </dd></dl>
+> </details>
+
+- [x] Done
+<!-- private
+state -->`
+  const { screen, user } = await show(t, {
+    ...issue,
+    kind: "pr",
+    comments: [{ author: "review-bot", body }],
+  })
+  const article = screen.getByRole("article")
+  assert.doesNotMatch(
+    article.textContent,
+    /generated:v1|checkboxId|private|images.invalid|\[!IMPORTANT\]/,
+  )
+  assert.equal(article.querySelector("img,picture,source"), null)
+  assert.ok(screen.getByText("Important"))
+  const task = screen.getByRole("checkbox", { name: "Trigger review", checked: false })
+  assert.ok(task.matches(":disabled"))
+  assert.ok(screen.getByRole("checkbox", { name: "Done", checked: true }).matches(":disabled"))
+  const summary = screen.getByText("Run configuration")
+  const section = summary.closest("details")
+  assert.ok(section)
+  assert.equal(section.open, false)
+  await user.click(summary)
+  assert.equal(section.open, true)
+  assert.equal(section.querySelector("li strong")?.textContent, "Source mode")
+  assert.equal(section.querySelector("li code")?.textContent, "1234")
+  await user.click(summary)
+  assert.equal(section.open, false)
+})
+
+test("Reviews: keeps literal markup inside inline and fenced code, and supports nested details and tables", async (t) => {
+  const { screen, user } = await show(t, {
+    ...issue,
+    kind: "pr",
+    reviews: [
+      { author: "Jo", state: "approved", body: "" },
+      {
+        author: "Kai",
+        state: "commented",
+        body: `> [!NOTE]
+> See \`<!-- example -->\`.
+
+\`\`\`html
+<!-- keep this -->
+<details>literal</details>
+\`\`\`
+
+<details open><summary>Review summary</summary>
+
+| Commit | Status |
+| --- | --- |
+| abc | Passed |
+
+</details>`,
+      },
+    ],
+  })
+  await user.click(screen.getByText("Reviews · 2"))
+  assert.ok(screen.getByText("Jo · Approved"))
+  assert.ok(screen.getByText("Note"))
+  assert.ok(screen.getByText("<!-- example -->", { selector: "code" }))
+  const article = screen.getByRole("article")
+  assert.match(article.textContent, /<!-- keep this -->/)
+  assert.match(article.textContent, /<details>literal<\/details>/)
+  assert.equal(article.querySelectorAll("details details").length, 1)
+  assert.equal(screen.getByText("Review summary").closest("details")?.open, true)
+  assert.ok(screen.getByRole("cell", { name: "Passed" }))
 })
 
 test("PR: shows branches, reviews, checks, partial files, and the GitHub diff without making up a run number", async (t) => {
@@ -137,7 +249,7 @@ test("PR: shows branches, reviews, checks, partial files, and the GitHub diff wi
   assert.ok(screen.getByText(/fix\/draft → main/))
   assert.ok(screen.getByText("Approved"))
   assert.ok(screen.getByText("Jo · Commented"))
-  assert.ok(screen.getByText("Please check the browser tests."))
+  assert.match(screen.getByRole("article").textContent, /Please check the browser tests\./)
   assert.ok(screen.getByText(/Some details were omitted/))
   const linked = screen.getByRole("button", { name: "Linked Run CI" })
   assert.equal(linked.dataset.target, `run:${run.id}`)
