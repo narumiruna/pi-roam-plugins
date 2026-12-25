@@ -1,0 +1,37 @@
+{
+  "name": "@narumitw/pi-roam-github",
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Browse GitHub issues, pull requests and Actions beside your Pi Roam conversation.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/narumiruna/pi-roam-plugins.git",
+    "directory": "packages/github"
+  },
+  "files": [
+    "plugin.json",
+    "tsconfig.json",
+    "*.ts",
+    "*.tsx",
+    "src"
+  ],
+  "engines": {
+    "node": ">=26.15.1"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-roam": "^1.10.0"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-roam": "1.11.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/user-event": "14.6.14",
+    "@types/node": "22.19.19",
+    "jsdom": "31.0.1"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "check": "pi-roam plugin check .",
+    "test": "node --import @earendil-works/pi-roam/v1/testing/register --test 'test/*.test.ts' && npm run test:page",
+    "test:page": "node --import @earendil-works/pi-roam/v1/testing/page --test --test-force-exit 'test/*.test.tsx'"
+  }
+}

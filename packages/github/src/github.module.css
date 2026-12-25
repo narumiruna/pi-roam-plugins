@@ -1,0 +1,282 @@
+.pane {
+  --line: var(--semantic-color-border-edge);
+  --text: var(--semantic-color-text-primary);
+  --muted: var(--semantic-color-text-secondary);
+  --accent: var(--semantic-color-text-positive);
+  --fill: var(--semantic-color-background-fill-secondary);
+  --warning: var(--semantic-color-text-warning);
+  --negative: var(--semantic-color-text-negative);
+  --pad: 14px;
+  container-type: inline-size;
+  font: var(--semantic-typography-ui-secondary);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  height: 100%;
+  width: 100%;
+}
+.browser {
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+.pane,
+.browser {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+.pane :where(button, input, select, textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid var(--line);
+  padding: 5px 8px;
+  border-radius: 7px;
+  font: inherit;
+  background: var(--semantic-color-background-surface);
+  color: inherit;
+}
+.pane :where(button, select) {
+  cursor: pointer;
+}
+.pane :where(button) {
+  background: transparent;
+  border: 0;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+}
+.pane button:where(:enabled:hover) {
+  background: var(--fill);
+}
+.pane :disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.pane :focus-visible {
+  outline: 2px solid var(--semantic-color-focus-halo);
+  outline-offset: -2px;
+}
+.pane :where(p) {
+  margin: 0.6rem 0;
+}
+.pane > p {
+  padding-inline: var(--pad);
+}
+.header,
+.header strong,
+.filters,
+.filters label,
+.actions,
+.tabs,
+.summary,
+.path,
+.path span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.header,
+.tabs,
+.filters,
+.path {
+  padding-inline: var(--pad);
+}
+.header,
+.tabs {
+  border-bottom: 1px solid var(--line);
+}
+.header {
+  padding-block: 7px;
+  background: var(--fill);
+}
+.header select {
+  max-width: 65%;
+  margin-left: auto;
+  font-weight: 600;
+  border: 0;
+  background: transparent;
+}
+.tabs {
+  gap: 18px;
+}
+.tabs button {
+  padding: 9px 0 7px;
+  border-radius: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.header button,
+.tabs button:where(:last-child) {
+  padding: 4px;
+  min-width: 26px;
+  color: var(--muted);
+}
+.tabs button:where([aria-pressed="true"]) {
+  border-color: var(--accent);
+  font-weight: 600;
+  color: var(--text);
+}
+.tabs button:where(:last-child) {
+  margin-left: auto;
+}
+.manual {
+  padding: var(--pad);
+}
+.manual p {
+  color: var(--negative);
+}
+.filters {
+  padding-block: var(--pad) 4px;
+}
+.filters label {
+  border-radius: 7px;
+  flex: 1;
+  padding-left: 9px;
+  gap: 0;
+  background: var(--fill);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.filters select {
+  max-width: 40%;
+}
+.filters input,
+.actions input {
+  flex: 1;
+  color: var(--text);
+}
+.filters input {
+  background: transparent;
+  border: none;
+}
+.filters input::placeholder {
+  color: var(--muted);
+}
+.path {
+  padding-block: 6px 0;
+  flex-wrap: wrap;
+  color: var(--muted);
+  gap: 2px;
+}
+.path span {
+  gap: 2px;
+}
+.path button {
+  padding: 4px;
+  color: var(--accent);
+}
+.path b {
+  color: var(--text);
+}
+.content {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--pad) var(--pad);
+}
+.content:has(article) {
+  padding-block-start: 8px;
+}
+.row {
+  display: block;
+  width: 100%;
+  padding: 13px 2px;
+  text-align: left;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+}
+.summary {
+  justify-content: space-between;
+}
+.summary strong,
+.row small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.summary strong {
+  font-weight: 600;
+  font-size: 1.05em;
+}
+.summary span {
+  flex: none;
+}
+.row small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-weight: 400;
+  font-size: 0.92em;
+}
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  padding: 20px var(--pad);
+  color: var(--muted);
+}
+.more {
+  width: 100%;
+  margin-top: 8px;
+}
+.reference {
+  padding-top: 12px;
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.reference textarea {
+  width: 100%;
+  resize: vertical;
+  margin-bottom: 6px;
+}
+.reference p {
+  color: var(--muted);
+}
+.actions {
+  flex-wrap: wrap;
+}
+.actions input {
+  min-width: 55%;
+}
+.reference > button,
+.actions button:where(:first-of-type),
+.notice button,
+.more {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+@container (max-width: 365px) {
+  .header,
+  .browser,
+  .manual {
+    --pad: 10px;
+  }
+  .tabs {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .tabs button {
+    white-space: normal;
+  }
+  .header {
+    gap: 4px;
+  }
+  .header select {
+    max-width: 55%;
+  }
+  .path button {
+    padding-inline: 2px;
+  }
+}
