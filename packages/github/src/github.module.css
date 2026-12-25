@@ -7,7 +7,8 @@
   --warning: var(--semantic-color-text-warning);
   --negative: var(--semantic-color-text-negative);
   --pad: 14px;
-  container-type: inline-size;
+  /* Size to the host pane, not to the full list or discussion. */
+  container-type: size;
   font: var(--semantic-typography-ui-secondary);
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -15,19 +16,15 @@
   overflow-wrap: anywhere;
   height: 100%;
   width: 100%;
-}
-.browser {
-  padding: 0;
-  margin: 0;
-  border: none;
-}
-.pane,
-.browser {
   display: flex;
   flex-direction: column;
   flex: 1;
   min-height: 0;
   min-width: 0;
+}
+.browser {
+  /* Skip the fieldset's anonymous box so .content can shrink and scroll. */
+  display: contents;
 }
 .pane :where(button, input, select, textarea) {
   box-sizing: border-box;
