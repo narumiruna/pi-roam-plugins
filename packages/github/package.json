@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-github",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Browse GitHub issues, pull requests and Actions beside your Pi Roam conversation.",
   "repository": {

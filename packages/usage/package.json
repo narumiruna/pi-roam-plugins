@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-usage",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "See Codex limits, reset times and seven days of messages beside your Pi Roam conversation.",
   "repository": {
