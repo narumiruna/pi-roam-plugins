@@ -1,6 +1,6 @@
 import type { BrowserContext, chromium, Page } from "playwright"
 import { pageAction } from "./browser-page.ts"
-import type { BrowserState, Command, Reply, Scope } from "./protocol.ts"
+import { type BrowserState, browserUrl, type Command, type Reply, type Scope } from "./protocol.ts"
 import { Tab, viewport } from "./tab.ts"
 
 // No persistent profile. A conversation owns its process, including cookies, popups and site storage.
@@ -129,8 +129,7 @@ export class BrowserEngine {
       throw new Error("The active tab changed. Check the page and try again.")
     }
     if ((command.action === "new" || command.action === "navigate") && command.url !== undefined) {
-      const url = URL.parse(command.url)
-      if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      if (!browserUrl(command.url)) {
         throw new Error("Enter an HTTP or HTTPS URL without embedded credentials.")
       }
     }
@@ -155,11 +154,7 @@ export class BrowserEngine {
           if (command.action === "close") await target.page.close()
           else room.active = target
         }
-        await Promise.all(
-          room.tabs.map(async (tab) => {
-            tab.title = await tab.page.title().catch(() => "")
-          }),
-        )
+        await Promise.all(room.tabs.map((tab) => tab.readTitle()))
         return { result: room.snapshot() }
       }
       const tab = room.active

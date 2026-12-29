@@ -154,6 +154,7 @@ it("opens an agent-controlled browser beside chat, shares it, pauses Pi and stag
     await waitForFit(page)
     const after = await screen.boundingBox()
     assert.notEqual(before?.height, after?.height)
+    await page.getByRole("button", { name: "Add to favorites" }).click()
     await screen.click()
     await page.locator(`input[aria-label="Address"][value="${url}/review"]`).waitFor()
 
@@ -194,6 +195,8 @@ it("opens an agent-controlled browser beside chat, shares it, pauses Pi and stag
     await hover.waitFor({ state: "hidden" })
     assert.equal(await annotate.getAttribute("aria-pressed"), "false")
     await annotate.click()
+    // The hint panel resizes the screencast. Measure it once the new layout is stable.
+    await screen.hover({ trial: true })
     const box = await screen.boundingBox()
     assert.ok(box)
     const paragraph = { position: { x: box.width / 2, y: box.height / 4 } }
@@ -226,6 +229,22 @@ it("opens an agent-controlled browser beside chat, shares it, pauses Pi and stag
     await page.getByRole("button", { name: "Fit pane" }).click()
     await responsive.click()
     await waitForFit(page)
+
+    // Only the person's lists, not the Chromium profile, survive closing the last tab.
+    await page.getByRole("button", { name: "Close Fixture" }).click()
+    await page.getByText("Browse with Pi", { exact: true }).waitFor()
+    await page.reload()
+    await page.getByRole("button", { name: "History", exact: true }).click()
+    const history = page.getByRole("form", { name: "History" })
+    await history.getByText(`${url}/review`, { exact: true }).waitFor()
+    await history.getByText(`${url}/`, { exact: true }).waitFor()
+    await page.getByRole("button", { name: "Favorites", exact: true }).click()
+    await page
+      .getByRole("form", { name: "Favorites" })
+      .getByText(`${url}/`, { exact: true })
+      .click()
+    await waitForFit(page)
+    await page.getByRole("button", { name: "Remove from favorites" }).waitFor()
     assert.deepEqual(server.errors, [])
     assert.deepEqual(server.pageErrors, [])
   } finally {

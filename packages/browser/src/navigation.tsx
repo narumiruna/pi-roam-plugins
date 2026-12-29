@@ -7,6 +7,7 @@ import {
   useMessages,
 } from "@earendil-works/pi-roam/v1/web"
 import { useState } from "react"
+import { FavoriteButton, useHistory } from "./library.tsx"
 import { messages } from "./messages.ts"
 import styles from "./pane.module.css"
 import type { BrowserState, Command, Reply } from "./protocol.ts"
@@ -20,10 +21,19 @@ function target(value: string) {
     : `https://${value}`
 }
 
-export function Navigation({ state, act }: { state: BrowserState; act: Action }) {
+export function Navigation({
+  state,
+  act,
+  onError,
+}: {
+  state: BrowserState
+  act: Action
+  onError: (message: string) => void
+}) {
   const { t } = useMessages(messages)
   const tab = state.tabs.find((item) => item.id === state.active)
   const [draft, setDraft] = useState<string>()
+  useHistory(tab?.url ?? "", tab?.title ?? "", state.control === "paused")
   return (
     <>
       {tab && (
@@ -113,6 +123,7 @@ export function Navigation({ state, act }: { state: BrowserState; act: Action })
             }
           }}
         />
+        {tab && <FavoriteButton address={tab.url} title={tab.title} onError={onError} />}
         <button
           type="submit"
           disabled={!draft?.trim()}

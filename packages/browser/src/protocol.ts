@@ -24,6 +24,17 @@ const selector = str({ min: 1, max: 16384 })
 const panel = oneOf("console", "errors", "network")
 export type Panel = Static<typeof panel>
 
+export function browserUrl(value: string) {
+  const parsed = URL.parse(value)
+  if (
+    parsed &&
+    ["http:", "https:"].includes(parsed.protocol) &&
+    !parsed.username &&
+    !parsed.password
+  )
+    return parsed
+}
+
 const url = str({ min: 1, max: 65536 })
 const tab = { tab: str({ min: 1, max: 128 }) }
 const size = int({ min: 100, max: 4096 })

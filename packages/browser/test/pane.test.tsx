@@ -342,6 +342,113 @@ it("navigates local sites, rotates a mobile viewport and inspects without clicki
   assert.deepEqual(commands.at(-1), { action: "inspect", x: 422, y: 195 })
 })
 
+it("records viewed pages once, searches titles and paths, and opens history in a new tab", async () => {
+  const { state, commands } = await render()
+  await click("History")
+  await page.screen.findByTitle(`Open ${url} in a new tab`)
+  const second = "https://example.org/guide"
+  state.tabs = [{ id: "1", title: "", url: `${second}?code=private#fragment` }]
+  const entry = await page.screen.findByTitle(`Open ${second} in a new tab`)
+  state.tabs = [{ ...state.tabs[0], title: "Reference" }]
+  await page.screen.findByRole("button", { name: "Remove Reference" })
+  assert.ok(entry.textContent?.includes("Reference"))
+  assert.doesNotMatch(entry.textContent, /private|fragment/)
+  const search = page.screen.getByRole("searchbox", { name: "Search history" })
+  await page.user.type(search, "reFeR")
+  assert.ok(!page.screen.queryByText(url))
+  await page.user.clear(search)
+  await page.user.type(search, "GUIDE")
+  await page.user.click(page.screen.getByTitle(`Open ${second} in a new tab`))
+  await waitFor(() => assert.deepEqual(commands, [{ action: "new", url: second }]))
+  assert.ok(!page.screen.queryByRole("searchbox"))
+
+  state.tabs = initial.tabs
+  await page.screen.findByRole("button", { name: "Example" })
+  await click("History")
+  assert.deepEqual(
+    page.screen.getAllByTitle(/in a new tab/).map((button) => button.getAttribute("value")),
+    [url, second],
+  )
+  await click("Remove Example")
+  state.tabs = [{ ...initial.tabs[0], title: "Changed" }]
+  await page.screen.findByRole("button", { name: "Changed" })
+  assert.ok(!page.screen.queryByText(url))
+  await click("Clear history")
+  await click("Cancel")
+  await click("Clear history")
+  await click("Clear all history")
+  await page.screen.findByText("No browsing history yet.")
+  await page.user.click(page.screen.getByRole("searchbox"))
+  await page.user.keyboard("{Escape}")
+  assert.ok(!page.screen.queryByRole("searchbox"))
+})
+
+it("keeps exact favorites after clearing history and closing all tabs, and removes them independently", async () => {
+  const { state, commands } = await render()
+  await click("Add to favorites")
+  await click("Remove from favorites")
+  const exact = "https://example.org/watch?v=123#chapter"
+  state.tabs = [{ id: "1", title: "Video", url: exact }]
+  await page.screen.findByRole("button", { name: "Video" })
+  await click("Add to favorites")
+  await click("History")
+  await click("Clear history")
+  await click("Clear all history")
+  state.active = ""
+  state.tabs = []
+  await page.screen.findByText("Browse with Pi")
+  await click("Favorites")
+  assert.ok(!page.screen.queryByText(url))
+  const search = page.screen.getByRole("searchbox", { name: "Search favorites" })
+  await page.user.type(search, "other")
+  await page.screen.findByText("No matching pages.")
+  await page.user.clear(search)
+  await page.user.click(page.screen.getByTitle(`Open ${exact} in a new tab`))
+  await waitFor(() => assert.deepEqual(commands, [{ action: "new", url: exact }]))
+  await click("Favorites")
+  await click("Remove Video")
+  await page.screen.findByText("Select ☆ beside the address to add a favorite.")
+})
+
+it("can stop recording new visits without preventing favorites or deleting earlier visits", async () => {
+  const { state } = await render()
+  await click("History")
+  const recording = () => page.screen.getByRole("checkbox", { name: "Save history on this device" })
+  await page.user.click(recording())
+  state.tabs = [{ id: "2", title: "Unlisted", url: `${url}unlisted` }]
+  state.active = "2"
+  await page.screen.findByRole("button", { name: "Unlisted" })
+  await click("Add to favorites")
+  await click("Favorites")
+  assert.ok(page.screen.getByText(`${url}unlisted`))
+  await click("History")
+  await page.user.click(recording())
+  assert.ok(page.screen.getByText(url))
+  assert.ok(!page.screen.queryByText(`${url}unlisted`))
+  state.tabs = [{ id: "2", title: "Listed", url: `${url}listed` }]
+  await page.screen.findByText(`${url}listed`)
+})
+
+it("does not record paused browsing on resume, blank pages or credential-bearing URLs", async () => {
+  const { state } = await render()
+  await click("Pause Pi")
+  await page.screen.findByText("Pi is paused")
+  state.tabs = [{ id: "1", title: "Private", url: `${url}private` }]
+  await page.screen.findByRole("button", { name: "Private" })
+  await click("Resume")
+  await page.screen.findByText("You and Pi share this browser")
+  for (const address of ["about:blank", "data:,hello", "https://user:pass@example.org/"]) {
+    state.tabs = [{ id: "1", title: address, url: address }]
+    await page.screen.findByRole("button", { name: address })
+    assert.ok(
+      page.screen.getByRole("button", { name: "Add to favorites" }).hasAttribute("disabled"),
+    )
+  }
+  await click("History")
+  assert.equal(page.screen.getAllByTitle(/in a new tab/).length, 1)
+  assert.ok(page.screen.getByTitle(`Open ${url} in a new tab`))
+})
+
 it("keeps frames and diagnostics tied to their tab when switching", async () => {
   const { state, commands } = await render()
   await click("Developer tools")
@@ -409,6 +516,10 @@ it("opens the first URL from the Traditional Chinese start screen", async () => 
     />,
   )
   await waitFor(() => assert.ok(page.screen.getByText("與 Pi 一起瀏覽")), { timeout: 1500 })
+  await click("歷史紀錄")
+  await page.screen.findByText("還沒有瀏覽紀錄。")
+  await click("我的最愛")
+  await page.screen.findByText("點選網址旁的 ☆，即可加入我的最愛。")
   await page.user.type(page.screen.getByRole("textbox", { name: "網址" }), "example.org{Enter}")
   await waitFor(() => assert.deepEqual(commands, [{ action: "new", url: "https://example.org" }]))
 })

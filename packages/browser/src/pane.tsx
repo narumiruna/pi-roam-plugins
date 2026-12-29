@@ -3,12 +3,14 @@ import {
   CodeIcon,
   ComputerIcon,
   DrawIcon,
+  HistoryIcon,
   KeyboardIcon,
   PublicIcon,
   RefreshIcon,
   useMessages,
 } from "@earendil-works/pi-roam/v1/web"
 import { useRef, useState } from "react"
+import { Library, type LibraryView } from "./library.tsx"
 import { messages } from "./messages.ts"
 import { Keyboard, Navigation, Responsive } from "./navigation.tsx"
 import styles from "./pane.module.css"
@@ -21,7 +23,7 @@ type BrowserProps = {
   send: (annotations: Annotation[], message: string) => Promise<void>
 }
 type Note = { id: number; tab: string; annotation: Annotation; label?: string }
-type Tool = "annotate" | "keyboard" | "elements" | Panel
+type Tool = "annotate" | "keyboard" | "elements" | Panel | LibraryView
 
 function Pin({
   note,
@@ -85,6 +87,7 @@ export function BrowserPane({ run, send }: BrowserProps) {
   const serial = useRef(0)
   const dev = tool === "console" || tool === "errors" || tool === "network" || tool === "elements"
   const showNotes = tool === "annotate"
+  const library = tool === "history" || tool === "favorites"
   const editing = draft && notes.some((note) => note.id === draft.id)
   const annotationMode = sending || editing ? "locked" : "annotate"
   const paused = state?.control === "paused"
@@ -142,7 +145,7 @@ export function BrowserPane({ run, send }: BrowserProps) {
       className={styles.pane}
       ref={pane}
       onKeyDownCapture={(event) => {
-        if (event.key !== "Escape" || !showNotes || draft || sending) return
+        if (event.key !== "Escape" || (!library && (!showNotes || draft || sending))) return
         event.preventDefault()
         event.stopPropagation()
         open()
@@ -174,8 +177,8 @@ export function BrowserPane({ run, send }: BrowserProps) {
         </div>
       ) : (
         <>
-          <Navigation key={`nav-${state.active}`} state={state} act={act} />
-          <div className={styles.row}>
+          <Navigation key={`nav-${state.active}`} state={state} act={act} onError={setError} />
+          <div className={`${styles.row} ${styles.tools}`}>
             <button
               type="button"
               title={t("responsive")}
@@ -218,7 +221,33 @@ export function BrowserPane({ run, send }: BrowserProps) {
             >
               <KeyboardIcon size={17} />
             </button>
+            <button
+              type="button"
+              title={t("history")}
+              aria-label={t("history")}
+              aria-pressed={tool === "history"}
+              onClick={() => open(tool === "history" ? undefined : "history")}
+            >
+              <HistoryIcon size={17} />
+            </button>
+            <button
+              type="button"
+              aria-pressed={tool === "favorites"}
+              onClick={() => open(tool === "favorites" ? undefined : "favorites")}
+            >
+              {t("favorites")}
+            </button>
           </div>
+          {library && (
+            <Library
+              key={tool}
+              view={tool}
+              open={(url) => {
+                act({ action: "new", url })
+                open()
+              }}
+            />
+          )}
           {active && responsive && <Responsive key={size} state={state} act={act} />}
           {active && tool === "keyboard" && <Keyboard key={`input-${active}`} act={act} />}
           {state.frame && state.active ? (

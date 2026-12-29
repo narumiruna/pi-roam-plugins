@@ -55,8 +55,12 @@
   cursor: pointer;
   white-space: nowrap;
 }
-.bar button {
+.bar button,
+.tools button {
   padding: 4px;
+}
+.tools button {
+  min-width: 28px;
 }
 .pane button:where(:enabled:hover) {
   background: var(--semantic-color-background-fill-ghost-hover);
@@ -99,6 +103,70 @@
 .bar input {
   border-radius: 14px;
   padding-inline: 11px;
+}
+.bar button.star {
+  font-size: 19px;
+  line-height: 1;
+}
+.library {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 120px;
+  max-height: 40%;
+  border-block: 1px solid var(--line);
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  cursor: pointer;
+}
+.record input {
+  flex: none;
+  min-height: 0;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.results {
+  flex: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 0 6px 4px;
+}
+.entry,
+.entry span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.entry button:first-child {
+  display: block;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+.entry bdi,
+.entry small {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.entry time {
+  margin-inline-start: auto;
+}
+.entry small,
+.entry time,
+.results p {
+  color: var(--muted);
+  font-size: var(--semantic-typography-ui-secondary-font-size);
+}
+.results p {
+  margin: 8px;
 }
 .tabs {
   overflow-x: auto;

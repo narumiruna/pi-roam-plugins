@@ -26,7 +26,7 @@ export class Tab {
   fitPane = true
   scroll?: Point
   title = ""
-  private titleAt = 0
+  private titleAt = -Infinity
   private readonly waiting = new Set<() => void>()
   /** The stream's newest picture, as it came, and when: the same one again is no change. */
   private streamed = ""
@@ -38,6 +38,12 @@ export class Tab {
   constructor(page: Page, paused: () => boolean) {
     this.page = page
     this.logs = diagnostics(page, paused)
+    // Never pair a new address with the previous page's title in history or favorites.
+    page.on("framenavigated", (frame) => {
+      if (frame !== page.mainFrame()) return
+      this.title = ""
+      this.titleAt = -Infinity
+    })
   }
 
   async resize({ width, height }: Viewport) {
@@ -53,13 +59,14 @@ export class Tab {
   // A busy page answers late, so a pane's stream shows the last title known and never waits for it.
   refreshTitle() {
     if (performance.now() - this.titleAt < titleIntervalMs) return
+    void this.readTitle()
+  }
+
+  async readTitle() {
+    const url = this.page.url()
     this.titleAt = performance.now()
-    void this.page.title().then(
-      (title) => {
-        this.title = title
-      },
-      () => {},
-    )
+    const title = await this.page.title().catch(() => "")
+    if (this.page.url() === url) this.title = title
   }
 
   // A single long poll per pane. Each pane reports the last revision it actually displayed.
