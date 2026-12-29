@@ -20,34 +20,36 @@ export function useBrowser(run: Run) {
     let closed = false
     let timer: ReturnType<typeof setTimeout>
     let previous: BrowserState | undefined
+    const visible = () => !document.hidden && pane.current?.checkVisibility?.() !== false
     async function tick() {
       const start = performance.now()
       let interval = 250
-      if (!document.hidden && pane.current?.checkVisibility?.() !== false) {
-        try {
-          const reply = await poll(previous?.revision)
-          if (closed) return
-          setConnectionError("")
-          setInstallation(reply.installation)
-          setCanInstall(!!reply.canInstall)
-          let next = reply.state
-          if (next?.active) {
-            interval = 1000 / 30
-            if (next.active === previous?.active && !next.frame) {
-              next = { ...next, frame: previous.frame, revision: previous.revision }
-            }
-          } else if (reply.installation) interval = 1000
-          setState(next)
-          previous = next
-        } catch (reason) {
-          if (closed) return
-          interval = 2000
-          previous = undefined
-          setState(undefined)
-          setConnectionError(String(reason))
-        }
+      try {
+        if (!visible()) return
+        const reply = await poll(previous?.revision)
+        // A navigation that arrives after hiding the pane must not enter history.
+        if (closed || !visible()) return
+        setConnectionError("")
+        setInstallation(reply.installation)
+        setCanInstall(!!reply.canInstall)
+        let next = reply.state
+        if (next?.active) {
+          interval = 1000 / 30
+          if (next.active === previous?.active && !next.frame) {
+            next = { ...next, frame: previous.frame, revision: previous.revision }
+          }
+        } else if (reply.installation) interval = 1000
+        setState(next)
+        previous = next
+      } catch (reason) {
+        if (closed) return
+        interval = 2000
+        previous = undefined
+        setState(undefined)
+        setConnectionError(String(reason))
+      } finally {
+        if (!closed) timer = setTimeout(tick, Math.max(0, interval - (performance.now() - start)))
       }
-      timer = setTimeout(tick, Math.max(0, interval - (performance.now() - start)))
     }
     void tick()
     return () => {

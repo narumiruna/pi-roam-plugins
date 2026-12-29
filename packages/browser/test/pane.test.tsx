@@ -349,9 +349,10 @@ it("records viewed pages once, searches titles and paths, and opens history in a
   const second = "https://example.org/guide"
   state.tabs = [{ id: "1", title: "", url: `${second}?code=private#fragment` }]
   const entry = await page.screen.findByTitle(`Open ${second} in a new tab`)
+  state.tabs = [{ ...state.tabs[0], title: "Loading" }]
+  await page.screen.findByRole("button", { name: "Remove Loading" })
   state.tabs = [{ ...state.tabs[0], title: "Reference" }]
-  await page.screen.findByRole("button", { name: "Remove Reference" })
-  assert.ok(entry.textContent?.includes("Reference"))
+  await waitFor(() => assert.ok(entry.textContent?.includes("Reference")))
   assert.doesNotMatch(entry.textContent, /private|fragment/)
   const search = page.screen.getByRole("searchbox", { name: "Search history" })
   await page.user.type(search, "reFeR")
@@ -381,6 +382,31 @@ it("records viewed pages once, searches titles and paths, and opens history in a
   await page.user.click(page.screen.getByRole("searchbox"))
   await page.user.keyboard("{Escape}")
   assert.ok(!page.screen.queryByRole("searchbox"))
+})
+
+it("ignores a navigation delivered after the pane was hidden and polls again when visible", async () => {
+  page = await pageStandIns({}, context)
+  let polls = 0
+  let hidden = false
+  Object.defineProperty(document, "hidden", { configurable: true, get: () => hidden })
+  page.render(
+    <BrowserPane
+      run={async () => {
+        polls++
+        if (polls === 1) return { state: initial }
+        if (polls === 2) hidden = true
+        const title = hidden ? "Unseen" : "Visible"
+        return { state: { ...initial, tabs: [{ id: "1", title, url: `${url}${title}` }] } }
+      }}
+      send={async () => {}}
+    />,
+  )
+  await waitFor(() => assert.ok(hidden))
+  hidden = false
+  await page.screen.findByRole("button", { name: "Visible" })
+  await click("History")
+  assert.ok(page.screen.getByText(`${url}Visible`))
+  assert.ok(!page.screen.queryByText(`${url}Unseen`))
 })
 
 it("keeps exact favorites after clearing history and closing all tabs, and removes them independently", async () => {

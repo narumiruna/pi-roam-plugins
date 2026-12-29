@@ -65,8 +65,10 @@ export function useHistory(address: string, title: string, paused: boolean) {
     const label = title === address ? "" : title.slice(0, maxTitle)
     if (previous?.address === address) {
       const entry = previous.entry
-      if (!entry || entry.title || !label || !visits.read().includes(entry)) return
-      visits.set((all) => all.map((item) => (item === entry ? { ...entry, title: label } : item)))
+      if (!entry || !label || entry.title === label || !visits.read().includes(entry)) return
+      const updated = { ...entry, title: label }
+      previous.entry = updated
+      visits.set((all) => all.map((item) => (item === entry ? updated : item)))
       return
     }
     last.current = { address }
