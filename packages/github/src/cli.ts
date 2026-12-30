@@ -22,7 +22,7 @@ function problem(error: ExecFileException, signal: AbortSignal): Problem {
   if (error.code === "ENOENT") return "missing"
   if (error.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER") return "tooLarge"
   if (error.killed) return "timeout"
-  const text = error.stderr ?? ""
+  const text = error.stderr?.toString("utf8") ?? ""
   if (/rate limit|HTTP 429/i.test(text)) return "rateLimited"
   if (
     error.code === 4 ||
