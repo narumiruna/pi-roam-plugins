@@ -1,0 +1,9 @@
+{
+  "$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+  "name": "narumiruna.soft-layers",
+  "version": "0.0.0",
+  "title": "Soft Layers",
+  "description": "Soften the Coding sidebar, chat messages, pane tabs and composer using Pi Roam’s theme colors.",
+  "icon": "layers",
+  "requires": ["pi.coding"]
+}

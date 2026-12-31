@@ -1,0 +1,283 @@
+/* Use Coding's data hooks rather than generated class names or translated labels. */
+.enabled [data-coding-rail-actions] [data-icon-start] {
+  color: var(--semantic-color-text-primary);
+  font-weight: var(--semantic-font-weight-ui-selected);
+}
+
+.enabled
+  [data-coding-rail]
+  :is(
+    [data-coding-rail-actions] > *,
+    [data-coding-archive-fold],
+    [data-coding-item] > :has(> [data-coding-row])
+  ),
+.enabled [data-coding-rail-foot] :is(button, a) {
+  border-radius: 0.5rem;
+}
+
+.enabled [data-coding-rail] [data-coding-row][data-active] {
+  font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+.enabled [data-coding-rail] [data-coding-session-time] {
+  color: var(--semantic-color-text-secondary);
+}
+
+/* Align the guide with the parent folder without indenting the row or its hit area. */
+.enabled [data-coding-item-of="place"] [data-coding-level] {
+  position: relative;
+}
+
+.enabled [data-coding-item-of="place"] [data-coding-level]::before {
+  content: "";
+  position: absolute;
+  inset-block: var(--semantic-dimension-space-gap-x-small);
+  inset-inline-start: calc(
+    var(--rail-row-start) +
+    (var(--rail-depth) - 1) *
+    var(--rail-step) +
+    var(--semantic-dimension-size-icon) /
+    2
+  );
+  border-inline-start: var(--semantic-dimension-border-width-small) solid
+    var(--semantic-color-border-secondary);
+  pointer-events: none;
+}
+
+.enabled [data-coding-start-composer] > div > h2 {
+  margin-block-start: var(--semantic-dimension-space-gap-small);
+  font-size: clamp(1.375rem, 1rem + 0.8vw, 1.75rem);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  font-weight: var(--semantic-font-weight-ui-emphasis);
+}
+
+.enabled [data-coding-start-places] {
+  column-gap: var(--semantic-dimension-space-gap-x-small);
+  row-gap: var(--semantic-dimension-space-gap-small);
+}
+
+.enabled [data-coding-start-places] button {
+  min-block-size: var(--semantic-dimension-size-small);
+}
+
+.enabled [data-coding-start-places] button[data-coding-where] {
+  padding-inline: var(--semantic-dimension-space-padding-medium);
+  margin-inline-start: var(--semantic-dimension-space-gap-x-small);
+  border-radius: var(--semantic-dimension-radius-full);
+}
+
+.enabled [data-coding-start-change-folder],
+.enabled
+  :is([data-coding-start-composer], [data-coding-session] [data-main-foot])
+  [data-providers-picker="pick"],
+.enabled [data-coding-session] [data-composer-figures] [data-figure] {
+  border-radius: var(--semantic-dimension-radius-medium);
+}
+
+.enabled
+  :is([data-coding-start-composer], [data-coding-session] [data-main-foot])
+  [data-composer-field] {
+  border-radius: 1.125rem;
+  padding-block: var(--semantic-dimension-space-padding-medium);
+  gap: var(--semantic-dimension-space-gap-small);
+}
+
+.enabled [data-coding-start-reset],
+.enabled
+  [data-coding-session]
+  :is(
+    [data-transcript-answer-foot],
+    [data-transcript-actions],
+    [data-pane-tabs],
+    [data-coding-strip]
+  )
+  [data-icon-button],
+.enabled
+  :is([data-coding-start-composer], [data-coding-session] [data-main-foot])
+  [data-composer-field]
+  [data-icon-button],
+.enabled [data-coding-session] :is([data-coding-here], [data-sessions-location]) {
+  border-radius: var(--semantic-dimension-radius-full);
+}
+
+/* Elanor puts the bubble first, before the actions and queued-message footer. */
+.enabled [data-coding-session] [data-transcript-user] > div:first-child {
+  border-radius: 0.875rem;
+}
+
+.enabled [data-coding-session] :is([data-things-shown], [data-control-item]),
+.enabled [data-coding-session] [data-transcript-activity]::before {
+  border-radius: var(--semantic-dimension-radius-large);
+}
+
+/* Keep Roam's high-contrast fills, outlines and button states. */
+@media (forced-colors: none) and (prefers-contrast: no-preference) {
+  .enabled [data-coding-sidebar]:not([data-collapsed]) {
+    background-color: var(--semantic-color-background-surface);
+    border-inline-end-color: transparent;
+  }
+
+  .enabled [data-coding-splitter]:not(:hover, :focus-visible),
+  .enabled [data-coding-session] [data-pane-divider]:not(:hover, :focus-visible) {
+    background: color-mix(in oklab, var(--semantic-color-border-secondary) 50%, transparent);
+  }
+
+  /* Paint over the divider without shrinking the tab's click or drag target. */
+  .enabled [data-coding-session] :is([data-pane-tab], [data-coding-chip]) {
+    isolation: isolate;
+    background: transparent;
+
+    &::before {
+      inset: 0.1875rem;
+      z-index: -1;
+      border: 0;
+      border-radius: var(--semantic-dimension-radius-medium);
+    }
+
+    &:not([data-active]):hover::before {
+      background: var(--semantic-color-background-fill-ghost-neutral-hover);
+    }
+
+    &[data-active]::before {
+      inset: 0.1875rem 0.125rem 0;
+      border: 1px solid var(--semantic-color-border-secondary);
+      border-block-end: 0;
+      border-radius: 0.5rem 0.5rem 0 0;
+      background: var(--semantic-color-background-canvas);
+    }
+
+    &[data-active] > [role="tab"] {
+      font-weight: var(--semantic-font-weight-ui-emphasis);
+    }
+
+    &:has(> [role="tab"]:focus-visible) {
+      outline: 2px solid var(--semantic-color-focus-ring);
+      outline-offset: -2px;
+      border-radius: var(--semantic-dimension-radius-medium);
+    }
+  }
+
+  .enabled
+    [data-coding-session]
+    [data-pane-tabs]:not([data-focused])
+    [data-pane-tab][data-active]::before {
+    background: var(--semantic-color-background-surface);
+  }
+
+  .enabled [data-coding-session] :is([data-control-item], [data-things-shown]) {
+    box-shadow: 0 2px 6px -3px var(--semantic-color-border-edge);
+    background-color: var(--semantic-color-background-surface);
+  }
+
+  .enabled [data-coding-session] [data-transcript-answer-foot] {
+    inline-size: fit-content;
+    margin-block-start: var(--semantic-dimension-space-gap-x-small);
+    border-radius: var(--semantic-dimension-radius-full);
+    padding-inline: var(--semantic-dimension-space-padding-x-small)
+      var(--semantic-dimension-space-padding-medium);
+    background: color-mix(
+      in oklab,
+      var(--semantic-color-background-fill-secondary) 65%,
+      transparent
+    );
+  }
+
+  .enabled [data-coding-view="side:narumiruna.browser.pane"] form:has(input[inputmode="url"]) {
+    border-block-color: transparent;
+  }
+
+  .enabled [data-coding-view="side:narumiruna.browser.pane"] input[inputmode="url"]::placeholder {
+    color: var(--semantic-color-text-secondary);
+    opacity: 1;
+  }
+
+  .enabled [data-coding-view="side:narumiruna.browser.pane"] input[inputmode="url"] {
+    background: light-dark(
+      var(--semantic-color-background-canvas),
+      var(--semantic-color-background-fill-secondary)
+    );
+    box-shadow: 0 2px 5px -2px var(--semantic-color-border-edge);
+  }
+
+  /* The Browser welcome panel only, never the interactive page. */
+  .enabled [data-coding-view="side:narumiruna.browser.pane"] div:has(> svg + strong + span) {
+    border-radius: 1.125rem;
+    background: color-mix(
+      in oklab,
+      var(--semantic-color-background-fill-secondary) 55%,
+      transparent
+    );
+    box-shadow: inset 0 0 0 1px var(--semantic-color-border-edge);
+  }
+
+  .enabled [data-coding-rail] [data-coding-item] > :has(> [data-coding-row][data-active]) {
+    background-color: color-mix(
+      in oklab,
+      var(--semantic-color-background-fill-ghost-neutral-active) 84%,
+      transparent
+    );
+  }
+
+  .enabled
+    [data-coding-start-places]
+    button[data-coding-where]:not(:hover, :active, [data-popup-open]) {
+    background-color: var(--semantic-color-background-fill-ghost-neutral-hover);
+  }
+
+  .enabled :is([data-coding-start-composer], [data-coding-session] [data-main-foot]) {
+    & [data-composer-field]:not([data-disabled]) {
+      --soft-shadow: color-mix(in srgb, var(--semantic-color-background-scrim) 20%, transparent);
+      background-color: light-dark(
+        var(--semantic-color-background-canvas),
+        var(--semantic-color-background-fill-secondary)
+      );
+      border-color: var(--semantic-color-border-edge);
+      box-shadow:
+        0 2px 4px -2px var(--soft-shadow),
+        0 12px 30px -10px var(--soft-shadow);
+
+      &:hover {
+        border-color: color-mix(in oklab, var(--semantic-color-border-primary) 45%, transparent);
+      }
+
+      &:focus-within {
+        border-color: var(--semantic-color-focus-ring);
+        box-shadow:
+          0 0 0 3px color-mix(in srgb, var(--semantic-color-focus-ring) 15%, transparent),
+          0 12px 30px -10px var(--soft-shadow);
+      }
+    }
+
+    & :is([data-composer-attach]:not(:hover, :active), [data-composer-send]:disabled) {
+      background-color: color-mix(
+        in srgb,
+        var(--semantic-color-background-fill-ghost-neutral-hover) 75%,
+        transparent
+      );
+    }
+
+    & [data-composer-send]:not(:disabled, [data-disabled]) {
+      background-color: var(--semantic-color-background-fill-primary-information);
+      color: var(--semantic-color-icon-on-primary-fill);
+
+      &:hover {
+        background-color: var(--semantic-color-background-fill-primary-information-hover);
+      }
+
+      &:active {
+        background-color: var(--semantic-color-background-fill-primary-information-active);
+      }
+    }
+  }
+
+  .enabled [data-coding-start-composer] [data-onboarding-show-around] {
+    --chip-edge: linear-gradient(
+      var(--semantic-color-border-secondary),
+      var(--semantic-color-border-secondary)
+    );
+    color: var(--semantic-color-text-secondary);
+    font-size: var(--semantic-typography-ui-secondary-font-size);
+    font-weight: var(--semantic-font-weight-ui-selected);
+  }
+}
