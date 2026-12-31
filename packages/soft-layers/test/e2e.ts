@@ -122,16 +122,32 @@ test("Coding keeps the themed composer and its controls from New through a reope
     assert.equal(await sessionField.evaluate((node) => getComputedStyle(node).borderRadius), radius)
 
     await page.reload()
-    await chat.getByText("Message received.", { exact: true }).waitFor()
-    await chat.locator("[data-transcript-answer-foot] [data-transcript-quote]").waitFor()
+    const answer = chat.getByText("Message received.", { exact: true })
+    const quote = chat.locator("[data-transcript-answer-foot] [data-transcript-quote]")
+    await answer.waitFor()
+    await quote.waitFor()
     await dock.locator("[data-figure=context]").waitFor()
+    const cdp = await page.context().newCDPSession(page)
     for (const [colorScheme, width] of [
       ["dark", 320],
       ["light", 1280],
     ] as const) {
+      await cdp.send("Emulation.setTouchEmulationEnabled", { enabled: width < 768 })
       await page.emulateMedia({ colorScheme })
       await page.setViewportSize({ width, height: 800 })
       await page.locator(`[data-coding-app=${width < 768 ? "phone" : "desktop"}]`).waitFor()
+      const quoteBox = await quote.boundingBox()
+      assert.ok(quoteBox)
+      assert.ok(
+        await answer.evaluate(
+          (node, x) => {
+            const { bottom } = node.getBoundingClientRect()
+            return node.contains(document.elementFromPoint(x, bottom - 2))
+          },
+          quoteBox.x + quoteBox.width / 2,
+        ),
+        `the Quote button must not intercept presses on the last line at ${width}px`,
+      )
       const tab = chat.locator(
         width < 768 ? '[data-coding-chip="transcript"]' : '[data-pane-tab="transcript"]',
       )

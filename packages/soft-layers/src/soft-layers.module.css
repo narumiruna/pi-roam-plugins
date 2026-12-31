@@ -172,7 +172,6 @@
 
   .enabled [data-coding-session] [data-transcript-answer-foot] {
     inline-size: fit-content;
-    margin-block-start: var(--semantic-dimension-space-gap-x-small);
     border-radius: var(--semantic-dimension-radius-full);
     padding-inline: var(--semantic-dimension-space-padding-x-small)
       var(--semantic-dimension-space-padding-medium);
@@ -181,6 +180,11 @@
       var(--semantic-color-background-fill-secondary) 65%,
       transparent
     );
+
+    /* Roam reserves extra room above the buttons for their touch targets. */
+    @media (pointer: fine) {
+      margin-block-start: var(--semantic-dimension-space-gap-x-small);
+    }
   }
 
   .enabled [data-coding-view="side:narumiruna.browser.pane"] form:has(input[inputmode="url"]) {
