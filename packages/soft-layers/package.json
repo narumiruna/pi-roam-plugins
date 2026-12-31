@@ -1,6 +1,6 @@
 {
   "name": "@narumitw/pi-roam-soft-layers",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "Soften the Coding sidebar and new session composer using Pi Roam’s theme colors.",
   "repository": {
